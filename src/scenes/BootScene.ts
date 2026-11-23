@@ -1,0 +1,116 @@
+import Phaser from 'phaser';
+import { type ChaveTextura, TEXTURAS } from '../assets/manifest';
+import { TILE } from '../config';
+import { CENAS } from './chaves';
+
+type Desenho = (g: Phaser.GameObjects.Graphics) => void;
+
+/** Paleta dos placeholders. Cores distintas para cada tipo de objeto ficar legível. */
+const COR = {
+  chao: 0x3a3550,
+  chaoDetalhe: 0x332e47,
+  parede: 0x6b5b95,
+  paredeJunta: 0x4a3f6b,
+  pele: 0xf2d0a4,
+  cabelo: 0x2b2d42,
+  capaHeroi: 0x2ec4b6,
+  capaHeroiSombra: 0x1f8a80,
+  madeira: 0x8d5524,
+  madeiraEscura: 0x5c3a1a,
+  ouro: 0xf4c430,
+  vazio: 0x1a1423,
+  porta: 0xc97b2a,
+  mantoSabio: 0x3d5a80,
+  barba: 0xeeeeee,
+  pedra: 0x9a9a9a,
+  pedraSombra: 0x6e6e6e,
+  engrenagem: 0x4f86c6,
+  cristal: 0x7df9ff,
+  cristalBrilho: 0xffffff,
+} as const;
+
+const T = TILE.tamanho;
+
+/** Um desenho 16×16 por textura. Trocar por sprites reais = remover a entrada daqui. */
+const DESENHOS: Record<ChaveTextura, Desenho> = {
+  [TEXTURAS.chao]: (g) => {
+    g.fillStyle(COR.chao).fillRect(0, 0, T, T);
+    g.fillStyle(COR.chaoDetalhe).fillRect(3, 4, 2, 1).fillRect(11, 10, 2, 1).fillRect(6, 13, 1, 1);
+  },
+  [TEXTURAS.parede]: (g) => {
+    g.fillStyle(COR.parede).fillRect(0, 0, T, T);
+    g.fillStyle(COR.paredeJunta)
+      .fillRect(0, 5, T, 1)
+      .fillRect(0, 11, T, 1)
+      .fillRect(7, 0, 1, 5)
+      .fillRect(3, 6, 1, 5)
+      .fillRect(11, 6, 1, 5)
+      .fillRect(7, 12, 1, 4);
+  },
+  [TEXTURAS.heroi]: (g) => {
+    g.fillStyle(COR.capaHeroiSombra).fillRect(3, 7, 10, 8);
+    g.fillStyle(COR.capaHeroi).fillRect(4, 7, 8, 7);
+    g.fillStyle(COR.pele).fillRect(5, 2, 6, 5);
+    g.fillStyle(COR.cabelo).fillRect(4, 1, 8, 2).fillRect(4, 3, 1, 3).fillRect(6, 4, 1, 1).fillRect(9, 4, 1, 1);
+    g.fillStyle(COR.cabelo).fillRect(5, 14, 2, 2).fillRect(9, 14, 2, 2);
+  },
+  [TEXTURAS.bau]: (g) => {
+    g.fillStyle(COR.madeiraEscura).fillRect(1, 4, 14, 11);
+    g.fillStyle(COR.madeira).fillRect(2, 5, 12, 9);
+    g.fillStyle(COR.ouro).fillRect(2, 8, 12, 1).fillRect(7, 7, 2, 3);
+  },
+  [TEXTURAS.bauAberto]: (g) => {
+    g.fillStyle(COR.madeiraEscura).fillRect(1, 2, 14, 13);
+    g.fillStyle(COR.vazio).fillRect(2, 6, 12, 4);
+    g.fillStyle(COR.madeira).fillRect(2, 3, 12, 3).fillRect(2, 10, 12, 4);
+  },
+  [TEXTURAS.porta]: (g) => {
+    g.fillStyle(COR.madeiraEscura).fillRect(0, 0, T, T);
+    g.fillStyle(COR.porta).fillRect(2, 2, 12, 14);
+    g.fillStyle(COR.madeiraEscura).fillRect(7, 2, 1, 14);
+    g.fillStyle(COR.ouro).fillRect(10, 9, 2, 2);
+  },
+  [TEXTURAS.sabio]: (g) => {
+    g.fillStyle(COR.mantoSabio).fillRect(3, 7, 10, 9).fillTriangle(8, 0, 3, 5, 13, 5);
+    g.fillStyle(COR.pele).fillRect(5, 4, 6, 4);
+    g.fillStyle(COR.barba).fillRect(5, 7, 6, 4);
+    g.fillStyle(COR.ouro).fillRect(7, 1, 2, 2);
+  },
+  [TEXTURAS.placa]: (g) => {
+    g.fillStyle(COR.madeiraEscura).fillRect(7, 9, 2, 7);
+    g.fillStyle(COR.madeira).fillRect(1, 2, 14, 8);
+    g.fillStyle(COR.madeiraEscura).fillRect(3, 4, 10, 1).fillRect(3, 7, 7, 1);
+  },
+  [TEXTURAS.pilar]: (g) => {
+    g.fillStyle(COR.pedraSombra).fillRect(3, 1, 10, 15);
+    g.fillStyle(COR.pedra).fillRect(4, 1, 7, 15);
+    g.fillStyle(COR.pedraSombra).fillRect(2, 0, 12, 2).fillRect(2, 14, 12, 2);
+  },
+  [TEXTURAS.engrenagem]: (g) => {
+    g.fillStyle(COR.engrenagem).fillCircle(8, 8, 6);
+    g.fillRect(7, 0, 2, 16).fillRect(0, 7, 16, 2);
+    g.fillStyle(COR.vazio).fillCircle(8, 8, 2);
+  },
+  [TEXTURAS.cristal]: (g) => {
+    g.fillStyle(COR.cristal).fillTriangle(8, 0, 2, 8, 14, 8).fillTriangle(2, 8, 14, 8, 8, 16);
+    g.fillStyle(COR.cristalBrilho).fillRect(6, 4, 2, 2);
+  },
+};
+
+/** Gera todas as texturas placeholder e segue para o título. */
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super(CENAS.boot);
+  }
+
+  create(): void {
+    const g = this.make.graphics({}, false);
+    for (const [chave, desenhar] of Object.entries(DESENHOS)) {
+      g.clear();
+      desenhar(g);
+      g.generateTexture(chave, T, T);
+    }
+    g.destroy();
+    this.scene.start(CENAS.titulo);
+  }
+}

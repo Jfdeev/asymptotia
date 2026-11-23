@@ -1,0 +1,25 @@
+{
+  "name": "asymptotia",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Asymptotia: A Lenda do Rei Exponencial — serious game de Análise e Projeto de Algoritmos",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  }
+}

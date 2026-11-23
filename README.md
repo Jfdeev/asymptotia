@@ -1,0 +1,37 @@
+# Asymptotia: A Lenda do Rei Exponencial
+
+Serious game de **Análise e Projeto de Algoritmos**: um action-adventure top-down em pixel art
+em que cada sala tem um recurso limitado e só a estratégia eficiente escala.
+
+> Em desenvolvimento — marco **M0 (fundação)** concluído. Veja `spec.md` para o plano completo
+> e `docs/DECISOES.md` para as decisões tomadas.
+
+**Jogo publicado:** `[LINK DO GITHUB PAGES]`
+
+## Como rodar
+
+Requisitos: **Node 20.19+** (ver `docs/DECISOES.md`).
+
+```bash
+npm install
+npm run dev     # servidor de desenvolvimento em http://localhost:5173
+npm run build   # checagem de tipos + build estático em dist/
+npm test        # testes unitários (Vitest)
+```
+
+## Controles
+
+| Tecla | Ação |
+|---|---|
+| WASD / setas | Mover |
+| E ou Espaço | Interagir |
+| R | Reiniciar a sala atual |
+| Esc | Pausa |
+
+## Tecnologias
+
+Phaser 3 · TypeScript (strict) · Vite · Vitest. Sem backend; o build roda offline.
+
+## Equipe
+
+`[NOMES DA EQUIPE]`

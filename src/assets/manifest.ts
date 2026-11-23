@@ -1,0 +1,22 @@
+/**
+ * Chaves de todas as texturas do jogo.
+ *
+ * Hoje as texturas são placeholders gerados em BootScene. Para trocar por um pacote
+ * CC0 (ex.: Kenney "Tiny Dungeon"), basta carregar as imagens com estas mesmas
+ * chaves no preload e remover a geração correspondente em BootScene.
+ */
+export const TEXTURAS = {
+  heroi: 'heroi',
+  chao: 'chao',
+  parede: 'parede',
+  bau: 'bau',
+  bauAberto: 'bau_aberto',
+  porta: 'porta',
+  sabio: 'sabio',
+  placa: 'placa',
+  pilar: 'pilar',
+  engrenagem: 'engrenagem',
+  cristal: 'cristal',
+} as const;
+
+export type ChaveTextura = (typeof TEXTURAS)[keyof typeof TEXTURAS];

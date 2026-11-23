@@ -1,0 +1,59 @@
+import Phaser from 'phaser';
+import { HUD } from '../config';
+import { TEXTOS } from '../data/dialogos';
+import { CENAS, type DadosHud, REGISTRO_HUD } from './chaves';
+import { CORES_UI, criarTexto } from '../ui/widgets';
+
+const COR_BARRA = { fundo: 0x2a2438, cheio: 0xf4a261, borda: 0xf4f1de } as const;
+
+/** HUD paralela à sala: nome da sala, medidor do recurso e dicas de tecla. */
+export class UIScene extends Phaser.Scene {
+  private nomeSala!: Phaser.GameObjects.Text;
+  private rotuloRecurso!: Phaser.GameObjects.Text;
+  private barra!: Phaser.GameObjects.Graphics;
+
+  constructor() {
+    super(CENAS.ui);
+  }
+
+  create(): void {
+    const { margem, fonte } = HUD;
+    this.nomeSala = criarTexto(this, margem, margem, '', fonte.media, CORES_UI.destaque);
+    this.rotuloRecurso = criarTexto(this, margem, margem + fonte.media * 2, '', fonte.pequena);
+    this.barra = this.add.graphics();
+    criarTexto(this, margem, this.scale.height - margem, TEXTOS.hud.dicas, fonte.pequena, CORES_UI.apagado).setOrigin(0, 1);
+
+    const aoMudar = (_pai: unknown, chave: string, valor: DadosHud) => {
+      if (chave === REGISTRO_HUD) this.desenhar(valor);
+    };
+    this.registry.events.on(Phaser.Data.Events.SET_DATA, aoMudar);
+    this.registry.events.on(Phaser.Data.Events.CHANGE_DATA, aoMudar);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.registry.events.off(Phaser.Data.Events.SET_DATA, aoMudar);
+      this.registry.events.off(Phaser.Data.Events.CHANGE_DATA, aoMudar);
+    });
+
+    const atual = this.registry.get(REGISTRO_HUD) as DadosHud | undefined;
+    if (atual) this.desenhar(atual);
+  }
+
+  private desenhar(dados: DadosHud): void {
+    this.nomeSala.setText(dados.nomeSala);
+    this.barra.clear();
+    const { recurso } = dados;
+    this.rotuloRecurso.setVisible(recurso !== undefined);
+    if (!recurso) return;
+
+    this.rotuloRecurso.setText(`${recurso.rotulo}: ${recurso.atual}/${recurso.maximo}`);
+    const { largura, altura } = HUD.barra;
+    const x = HUD.margem;
+    const y = this.rotuloRecurso.y + this.rotuloRecurso.height + HUD.margem / 4;
+    this.barra
+      .fillStyle(COR_BARRA.fundo)
+      .fillRect(x, y, largura, altura)
+      .fillStyle(COR_BARRA.cheio)
+      .fillRect(x, y, (largura * recurso.atual) / recurso.maximo, altura)
+      .lineStyle(1, COR_BARRA.borda)
+      .strokeRect(x, y, largura, altura);
+  }
+}

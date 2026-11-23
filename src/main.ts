@@ -1,0 +1,29 @@
+import Phaser from 'phaser';
+import { TELA } from './config';
+import { BootScene } from './scenes/BootScene';
+import { ControlsScene } from './scenes/ControlsScene';
+import { DialogScene } from './scenes/DialogScene';
+import { PauseScene } from './scenes/PauseScene';
+import { RoomScene } from './scenes/RoomScene';
+import { TitleScene } from './scenes/TitleScene';
+import { UIScene } from './scenes/UIScene';
+
+new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'jogo',
+  width: TELA.largura,
+  height: TELA.altura,
+  backgroundColor: TELA.corFundo,
+  pixelArt: true,
+  roundPixels: true,
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  physics: {
+    default: 'arcade',
+    arcade: { gravity: { x: 0, y: 0 }, debug: false },
+  },
+  // Ordem importa: cenas posteriores são desenhadas por cima.
+  scene: [BootScene, TitleScene, RoomScene, UIScene, DialogScene, PauseScene, ControlsScene],
+});
