@@ -12,6 +12,8 @@ export const TEXTURAS = {
   bau: 'bau',
   bauAberto: 'bau_aberto',
   porta: 'porta',
+  portaTrancada: 'porta_trancada',
+  chave: 'chave',
   sabio: 'sabio',
   placa: 'placa',
   pilar: 'pilar',

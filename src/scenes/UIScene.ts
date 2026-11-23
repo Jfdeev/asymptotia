@@ -6,11 +6,12 @@ import { CORES_UI, criarTexto } from '../ui/widgets';
 
 const COR_BARRA = { fundo: 0x2a2438, cheio: 0xf4a261, borda: 0xf4f1de } as const;
 
-/** HUD paralela à sala: nome da sala, medidor do recurso e dicas de tecla. */
+/** HUD paralela à sala: nome da sala, medidor do recurso, itens e dicas de tecla. */
 export class UIScene extends Phaser.Scene {
   private nomeSala!: Phaser.GameObjects.Text;
   private rotuloRecurso!: Phaser.GameObjects.Text;
   private barra!: Phaser.GameObjects.Graphics;
+  private itens!: Phaser.GameObjects.Text;
 
   constructor() {
     super(CENAS.ui);
@@ -21,6 +22,7 @@ export class UIScene extends Phaser.Scene {
     this.nomeSala = criarTexto(this, margem, margem, '', fonte.media, CORES_UI.destaque);
     this.rotuloRecurso = criarTexto(this, margem, margem + fonte.media * 2, '', fonte.pequena);
     this.barra = this.add.graphics();
+    this.itens = criarTexto(this, this.scale.width - margem, margem, '', fonte.pequena, CORES_UI.destaque).setOrigin(1, 0);
     criarTexto(this, margem, this.scale.height - margem, TEXTOS.hud.dicas, fonte.pequena, CORES_UI.apagado).setOrigin(0, 1);
 
     const aoMudar = (_pai: unknown, chave: string, valor: DadosHud) => {
@@ -39,6 +41,7 @@ export class UIScene extends Phaser.Scene {
 
   private desenhar(dados: DadosHud): void {
     this.nomeSala.setText(dados.nomeSala);
+    this.itens.setText(dados.itens.join('\n'));
     this.barra.clear();
     const { recurso } = dados;
     this.rotuloRecurso.setVisible(recurso !== undefined);

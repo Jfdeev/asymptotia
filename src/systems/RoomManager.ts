@@ -1,10 +1,10 @@
-import { sala_teste } from '../rooms/sala_teste';
+import { masmorra1 } from '../rooms/masmorra1';
 import type { DefinicaoSala } from '../rooms/tipos';
 import { vila } from '../rooms/vila';
 
 /** Registro de todas as salas do jogo, indexadas pelo id. */
 const SALAS: Readonly<Record<string, DefinicaoSala>> = Object.fromEntries(
-  [vila, sala_teste].map((sala) => [sala.id, sala]),
+  [vila, ...masmorra1].map((sala) => [sala.id, sala]),
 );
 
 export const SALA_INICIAL = vila.id;

@@ -3,7 +3,7 @@
 Serious game de **Análise e Projeto de Algoritmos**: um action-adventure top-down em pixel art
 em que cada sala tem um recurso limitado e só a estratégia eficiente escala.
 
-> Em desenvolvimento — marco **M0 (fundação)** concluído. Veja `spec.md` para o plano completo
+> Em desenvolvimento — marcos **M0 (fundação)** e **M1 (Cripta dos Baús + Grimório)** implementados. Veja `spec.md` para o plano completo
 > e `docs/DECISOES.md` para as decisões tomadas.
 
 **Jogo publicado:** `[LINK DO GITHUB PAGES]`
@@ -25,6 +25,7 @@ npm test        # testes unitários (Vitest)
 |---|---|
 | WASD / setas | Mover |
 | E ou Espaço | Interagir |
+| G | Abrir/fechar o Grimório |
 | R | Reiniciar a sala atual |
 | Esc | Pausa |
 

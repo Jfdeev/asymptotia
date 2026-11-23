@@ -1,4 +1,5 @@
 import type { ChaveFala } from '../data/dialogos';
+import type { Item } from '../systems/progresso';
 
 export type TipoTile = 'parede' | 'chao';
 export type TipoEntidade = 'bau' | 'porta' | 'npc' | 'placa';
@@ -24,6 +25,24 @@ export interface DefinicaoSala {
   readonly falas?: Readonly<Record<string, ChaveFala>>;
   /** Recurso limitado da sala (ausente na vila). */
   readonly recurso?: { readonly tipo: TipoRecurso; readonly maximo: number };
+  /** Quebra-cabeça da sala; os baús do mapa são os baús do puzzle, da esquerda para a direita. */
+  readonly puzzle?: PuzzleBusca;
+  /** Fala mostrada ao entrar na sala (uma vez por sessão). */
+  readonly falaEntrada?: ChaveFala;
+  /** Dica oferecida pelo Sábio quando o jogador falha. */
+  readonly dica?: ChaveFala;
+  /** Item ganho ao concluir a sala. */
+  readonly concedeItem?: Item;
+}
+
+export interface PuzzleBusca {
+  readonly tipo: 'busca';
+  /** Baús em ordem crescente? Se false, é a Sala do Caos. */
+  readonly ordenado: boolean;
+  /** Seed do desempate do adversário e do embaralhamento dos números. */
+  readonly seed: number;
+  /** Caractere da porta que só abre quando a sala é concluída. */
+  readonly saida: string;
 }
 
 export interface Entidade extends Celula {

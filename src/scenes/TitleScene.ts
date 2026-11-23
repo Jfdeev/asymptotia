@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { HUD } from '../config';
 import { TEXTOS } from '../data/dialogos';
+import { progressoAtual } from '../systems/ProgressoAtual';
 import { existeSala, SALA_INICIAL } from '../systems/RoomManager';
 import { saveSystem } from '../systems/SaveSystem';
 import { CENAS, type DadosOverlay, type DadosSala } from './chaves';
@@ -24,13 +25,19 @@ export class TitleScene extends Phaser.Scene {
     const save = saveSystem.carregar();
     const opcoes: OpcaoMenu[] = [];
     if (save && existeSala(save.salaAtual)) {
-      opcoes.push({ rotulo: TEXTOS.titulo.continuar, acao: () => this.iniciar({ salaId: save.salaAtual }) });
+      opcoes.push({
+        rotulo: TEXTOS.titulo.continuar,
+        acao: () => {
+          progressoAtual.continuar();
+          this.iniciar({ salaId: save.salaAtual });
+        },
+      });
     }
     opcoes.push(
       {
         rotulo: TEXTOS.titulo.novoJogo,
         acao: () => {
-          saveSystem.apagar();
+          progressoAtual.novoJogo();
           this.iniciar({ salaId: SALA_INICIAL });
         },
       },

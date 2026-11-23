@@ -1,4 +1,5 @@
 import { SAVE } from '../config';
+import { type ClasseBestiario, type Item, ORDEM_BESTIARIO, type Progresso } from './progresso';
 
 /** Subconjunto da API de Storage usado pelo jogo (facilita testes com um falso). */
 export interface Armazenamento {
@@ -7,13 +8,13 @@ export interface Armazenamento {
   removeItem(chave: string): void;
 }
 
-export const VERSAO_SAVE = 1;
+/**
+ * Versão do formato do save.
+ * v1 (M0): salaAtual, salasConcluidas. v2 (M1): + itens, melhores, bestiario.
+ */
+export const VERSAO_SAVE = 2;
 
-export interface DadosSave {
-  readonly versao: typeof VERSAO_SAVE;
-  readonly salaAtual: string;
-  readonly salasConcluidas: readonly string[];
-}
+const ITENS: readonly Item[] = ['grimorio', 'lanterna'];
 
 /**
  * Único ponto do jogo que acessa o localStorage.
@@ -26,24 +27,20 @@ export class SaveSystem {
     private readonly chave: string = SAVE.chave,
   ) {}
 
-  carregar(): DadosSave | null {
+  /** Lê o save; formatos antigos são migrados; corrompidos viram null. */
+  carregar(): Progresso | null {
     try {
       const bruto = this.obterArmazenamento().getItem(this.chave);
-      if (bruto === null) {
-        return null;
-      }
-      const dados: unknown = JSON.parse(bruto);
-      return saveValido(dados) ? dados : null;
+      return bruto === null ? null : lerSave(JSON.parse(bruto));
     } catch {
       return null;
     }
   }
 
   /** Retorna true se conseguiu gravar. */
-  salvar(dados: Omit<DadosSave, 'versao'>): boolean {
-    const completo: DadosSave = { versao: VERSAO_SAVE, ...dados };
+  salvar(progresso: Progresso): boolean {
     try {
-      this.obterArmazenamento().setItem(this.chave, JSON.stringify(completo));
+      this.obterArmazenamento().setItem(this.chave, JSON.stringify({ versao: VERSAO_SAVE, ...progresso }));
       return true;
     } catch {
       return false;
@@ -63,16 +60,41 @@ export class SaveSystem {
   }
 }
 
-function saveValido(dados: unknown): dados is DadosSave {
-  if (typeof dados !== 'object' || dados === null) {
-    return false;
-  }
+function lerSave(dados: unknown): Progresso | null {
+  if (typeof dados !== 'object' || dados === null) return null;
   const d = dados as Record<string, unknown>;
+  if (typeof d.salaAtual !== 'string' || !listaDe(d.salasConcluidas, (s) => typeof s === 'string')) return null;
+
+  const base = { salaAtual: d.salaAtual, salasConcluidas: d.salasConcluidas as string[] };
+  if (d.versao === 1) {
+    return { ...base, itens: ['grimorio'], melhores: {}, bestiario: [] };
+  }
+  if (
+    d.versao !== VERSAO_SAVE ||
+    !listaDe(d.itens, (i) => ITENS.includes(i as Item)) ||
+    !listaDe(d.bestiario, (c) => ORDEM_BESTIARIO.includes(c as ClasseBestiario)) ||
+    !registroDeNumeros(d.melhores)
+  ) {
+    return null;
+  }
+  return {
+    ...base,
+    itens: d.itens as Item[],
+    bestiario: d.bestiario as ClasseBestiario[],
+    melhores: d.melhores as Record<string, number>,
+  };
+}
+
+function listaDe(valor: unknown, valido: (x: unknown) => boolean): boolean {
+  return Array.isArray(valor) && valor.every(valido);
+}
+
+function registroDeNumeros(valor: unknown): boolean {
   return (
-    d.versao === VERSAO_SAVE &&
-    typeof d.salaAtual === 'string' &&
-    Array.isArray(d.salasConcluidas) &&
-    d.salasConcluidas.every((s) => typeof s === 'string')
+    typeof valor === 'object' &&
+    valor !== null &&
+    !Array.isArray(valor) &&
+    Object.values(valor).every((v) => typeof v === 'number' && Number.isFinite(v))
   );
 }
 

@@ -20,6 +20,7 @@ const COR = {
   ouro: 0xf4c430,
   vazio: 0x1a1423,
   porta: 0xc97b2a,
+  ferro: 0x3c3c46,
   mantoSabio: 0x3d5a80,
   barba: 0xeeeeee,
   pedra: 0x9a9a9a,
@@ -69,6 +70,16 @@ const DESENHOS: Record<ChaveTextura, Desenho> = {
     g.fillStyle(COR.porta).fillRect(2, 2, 12, 14);
     g.fillStyle(COR.madeiraEscura).fillRect(7, 2, 1, 14);
     g.fillStyle(COR.ouro).fillRect(10, 9, 2, 2);
+  },
+  [TEXTURAS.portaTrancada]: (g) => {
+    g.fillStyle(COR.madeiraEscura).fillRect(0, 0, T, T);
+    g.fillStyle(COR.porta).fillRect(2, 2, 12, 14);
+    g.fillStyle(COR.ferro).fillRect(2, 5, 12, 2).fillRect(2, 11, 12, 2).fillRect(5, 2, 2, 14).fillRect(10, 2, 2, 14);
+    g.fillStyle(COR.ouro).fillRect(7, 8, 2, 3);
+  },
+  [TEXTURAS.chave]: (g) => {
+    g.fillStyle(COR.ouro).fillCircle(5, 8, 3).fillRect(7, 7, 7, 2).fillRect(11, 9, 1, 2).fillRect(13, 9, 1, 3);
+    g.fillStyle(COR.vazio).fillCircle(5, 8, 1);
   },
   [TEXTURAS.sabio]: (g) => {
     g.fillStyle(COR.mantoSabio).fillRect(3, 7, 10, 9).fillTriangle(8, 0, 3, 5, 13, 5);

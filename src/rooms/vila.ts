@@ -32,7 +32,7 @@ export const vila: DefinicaoSala = {
     C: 'bau',
     '1': 'porta',
   },
-  destinos: { '1': 'sala_teste' },
+  destinos: { '1': 'm1_s1' },
   falas: {
     S: 'sabio_intro',
     m: 'placa_movimento',

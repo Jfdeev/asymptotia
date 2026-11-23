@@ -7,6 +7,7 @@ export const CENAS = {
   dialogo: 'DialogScene',
   pausa: 'PauseScene',
   controles: 'ControlsScene',
+  grimorio: 'GrimorioScene',
 } as const;
 
 /**
@@ -16,9 +17,14 @@ export const CENAS = {
  */
 export const REGISTRO_HUD = 'hud';
 
+/** Ids das salas cuja fala de entrada já foi mostrada nesta sessão (Set<string>). */
+export const REGISTRO_INTROS = 'introsVistas';
+
 export interface DadosHud {
   readonly nomeSala: string;
   readonly recurso?: { readonly rotulo: string; readonly atual: number; readonly maximo: number };
+  /** Nomes dos itens do jogador mostrados na HUD. */
+  readonly itens: readonly string[];
 }
 
 /** Dados de entrada da RoomScene. */

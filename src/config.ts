@@ -38,6 +38,7 @@ export const CAMADAS = {
   objetos: 1,
   heroi: 2,
   prompt: 3,
+  escuro: 4,
 } as const;
 
 export const CAMERA = {
@@ -45,9 +46,41 @@ export const CAMERA = {
   suavizacao: 0.15,
 } as const;
 
-/** Sala de teste do M0: valida o medidor de recurso e o reinício com R. */
-export const SALA_TESTE = {
-  tocha: 3,
+/**
+ * Masmorra 1 — Cripta dos Baús (busca). Tabela da seção 7.1 da spec.
+ * A tocha é calibrada para a busca linear falhar a partir da 1.2:
+ * pior caso linear = n; pior caso binário = ⌊log₂ n⌋ + 1.
+ */
+export const MASMORRA_1 = {
+  salas: [
+    { id: 'm1_s1', n: 8, tocha: 8, ordenado: true, seed: 101 },
+    { id: 'm1_s2', n: 16, tocha: 5, ordenado: true, seed: 102 },
+    { id: 'm1_s3', n: 64, tocha: 7, ordenado: true, seed: 103 },
+    { id: 'm1_s4', n: 16, tocha: 16, ordenado: false, seed: 104 },
+  ],
+  /** Sala ao fim da qual o herói ganha a Lanterna Binária (a 1.4 a mostra falhando). */
+  salaDaLanterna: 'm1_s3',
+} as const;
+
+export const BUSCA_VISUAL = {
+  /** Altura do número do baú acima dele, em pixels de mundo. */
+  alturaNumero: 10,
+  fonteNumero: 6,
+  fonteRuna: 8,
+  /** Luz da Lanterna Binária: círculo aditivo pulsando sobre o baú do meio. */
+  lanterna: { cor: 0xfff07a, raio: 10, alfaMin: 0.25, alfaMax: 0.6, pulso: 600 },
+  /** Escurecimento da sala quando o recurso acaba. */
+  alfaEscuro: 0.65,
+  duracaoEscurecer: 600,
+  duracaoPorta: 300,
+} as const;
+
+export const GRIMORIO = {
+  largura: 860,
+  altura: 480,
+  grafico: { largura: 360, altura: 320 },
+  /** Até onde vai o eixo n no gráfico, em múltiplos do n da sala. */
+  fatorEixoX: 1.25,
 } as const;
 
 export const HUD = {
@@ -62,6 +95,7 @@ export const DIALOGO = {
   padding: 18,
   /** Caracteres revelados por segundo no efeito de máquina de escrever. */
   caracteresPorSegundo: 60,
+  larguraEscolhas: 320,
 } as const;
 
 /** Chave usada no localStorage. Versão no formato do save fica no SaveSystem. */

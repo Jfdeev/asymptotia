@@ -20,3 +20,17 @@ Registro das escolhas feitas onde a spec estava ambígua ou onde o ambiente exig
 | 12 | O Sábio se chama **Sábio Bigó** (trocadilho com Big-O). | Nome original, sem referência a franquias. |
 | 13 | A tela de controles já lista J, G e F2, embora só funcionem a partir do M1/M2/M6. | A lista vem da seção 5 e não precisará mudar depois. |
 | 14 | `mulberry32` (aleatoriedade com seed) fica para o M1. | O M0 não usa aleatoriedade. |
+
+## M1 — Masmorra 1 + Grimório
+
+| # | Decisão | Motivo |
+|---|---|---|
+| 15 | A sala de treino do M0 foi removida; a porta da vila agora leva à sala 1.1. | Ela só existia para validar o M0; a Cripta cumpre o mesmo papel com conteúdo real. |
+| 16 | A **Lanterna Binária é ganha ao concluir a 1.3**. | A spec diz que na 1.4 "a Lanterna não funciona", então o jogador precisa tê-la antes da 1.4; dá-la antes da 1.3 tiraria o desafio dessa sala. |
+| 17 | Salas encadeadas: vila → 1.1 → 1.2 → 1.3 → 1.4 → vila. A porta da esquerda volta; a da direita fica trancada até achar a chave (ou se a sala já foi concluída). | Fluxo linear e simples de demonstrar. |
+| 18 | Os mapas da masmorra são gerados por `corredorDeBusca(n)` em vez de escritos à mão. | A 1.3 tem 64 baús; gerar evita erros de digitação. |
+| 19 | Na Sala do Caos o adversário mantém a chave no último baú fechado e as runas mostram "·". Os números são embaralhados com seed. | "Sem runas úteis": nenhuma abertura descarta outros baús, então o pior caso é n. |
+| 20 | O diagnóstico de falha distingue busca linear (aberturas consecutivas na mesma direção) das demais, que recebem o texto com candidatos restantes e baús desperdiçados. | Atende ao texto específico da seção 8 sem um classificador complexo. |
+| 21 | Save sobe para a **versão 2** (itens, melhores marcas, bestiário); saves v1 são migrados. O progresso vive em memória (`ProgressoAtual`) e é persistido a cada mudança. | Se o `localStorage` falhar, a partida continua sem perder estado. |
+| 22 | A fala de entrada de cada sala aparece uma vez por sessão e não aparece em salas já concluídas. | Evita repetir o texto a cada R. |
+| 23 | O Índice do Grimório (G) lista salas concluídas com a melhor marca e o Bestiário; o selo visual das masmorras concluídas na vila fica para depois. | O selo só faz sentido com mais de uma masmorra. |

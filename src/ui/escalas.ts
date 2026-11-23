@@ -1,0 +1,31 @@
+/** Converte um valor do domínio (dados) para o intervalo de pixels do gráfico. */
+export type Escala = (valor: number) => number;
+
+export function escalaLinear(dMin: number, dMax: number, pMin: number, pMax: number): Escala {
+  if (dMax === dMin) throw new RangeError('Domínio vazio na escala linear');
+  return (v) => pMin + ((v - dMin) / (dMax - dMin)) * (pMax - pMin);
+}
+
+/** Escala logarítmica (base 10). O domínio precisa ser positivo; valores ≤ 0 vão para dMin. */
+export function escalaLog(dMin: number, dMax: number, pMin: number, pMax: number): Escala {
+  if (dMin <= 0 || dMax <= dMin) throw new RangeError('Domínio inválido na escala log');
+  const lMin = Math.log10(dMin);
+  const lMax = Math.log10(dMax);
+  return (v) => pMin + ((Math.log10(Math.max(v, dMin)) - lMin) / (lMax - lMin)) * (pMax - pMin);
+}
+
+/** Marcas inteiras igualmente espaçadas de 0 a max (inclusive), no máximo `quantidade` intervalos. */
+export function marcasEixo(max: number, quantidade: number): number[] {
+  if (max <= 0 || quantidade < 1) return [0];
+  const passo = Math.max(1, Math.ceil(max / quantidade));
+  const marcas: number[] = [];
+  for (let v = 0; v <= max; v += passo) marcas.push(v);
+  return marcas;
+}
+
+/** Marcas do eixo logarítmico: 1, 10, 100, ... até max. */
+export function potenciasDe10(max: number): number[] {
+  const marcas: number[] = [];
+  for (let v = 1; v <= max; v *= 10) marcas.push(v);
+  return marcas;
+}

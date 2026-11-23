@@ -1,0 +1,104 @@
+import Phaser from 'phaser';
+import { HUD } from '../config';
+import type { DadosGrafico } from '../systems/relatorios';
+import { type Escala, escalaLinear, escalaLog, marcasEixo, potenciasDe10 } from './escalas';
+import { CORES_UI, criarTexto } from './widgets';
+
+const ESTILO = {
+  margemEsquerda: 34,
+  margemInferior: 26,
+  folgaY: 1.1,
+  marcas: 4,
+  amostras: 120,
+  raioPonto: 5,
+  espessuraCurva: 2,
+  corEixo: 0x8d86a8,
+  corPonto: 0xf4c430,
+  legendaLinha: 18,
+  legendaTraco: 16,
+} as const;
+
+/**
+ * Desenha curvas de complexidade (eixos, rótulos, legenda) e destaca o resultado do jogador.
+ * (x, y) é o canto superior esquerdo da área total, incluindo eixos e legenda.
+ */
+export function desenharGrafico(
+  cena: Phaser.Scene,
+  x: number,
+  y: number,
+  largura: number,
+  altura: number,
+  dados: DadosGrafico,
+): void {
+  const legendaAltura = dados.curvas.length * ESTILO.legendaLinha;
+  const area = {
+    esquerda: x + ESTILO.margemEsquerda,
+    direita: x + largura,
+    topo: y,
+    base: y + altura - ESTILO.margemInferior - legendaAltura,
+  };
+
+  const yMax = Math.ceil(
+    Math.max(dados.ponto.y, ...dados.curvas.map((c) => c.f(dados.xMax))) * ESTILO.folgaY,
+  );
+  const escX = escalaLinear(0, dados.xMax, area.esquerda, area.direita);
+  const escY: Escala =
+    dados.escalaY === 'log'
+      ? escalaLog(1, yMax, area.base, area.topo)
+      : escalaLinear(0, yMax, area.base, area.topo);
+
+  const g = cena.add.graphics();
+  desenharEixos(cena, g, area, dados, escX, escY, yMax);
+
+  for (const curva of dados.curvas) {
+    g.lineStyle(ESTILO.espessuraCurva, curva.cor);
+    g.beginPath();
+    for (let k = 0; k <= ESTILO.amostras; k++) {
+      const vx = Math.max(1, (dados.xMax * k) / ESTILO.amostras);
+      const px = escX(vx);
+      const py = Math.max(area.topo, escY(curva.f(vx)));
+      if (k === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.strokePath();
+  }
+
+  const px = escX(dados.ponto.x);
+  const py = escY(dados.ponto.y);
+  g.fillStyle(ESTILO.corPonto).fillCircle(px, py, ESTILO.raioPonto);
+  g.lineStyle(1, 0xffffff).strokeCircle(px, py, ESTILO.raioPonto);
+  criarTexto(cena, px + ESTILO.raioPonto * 2, py, `${dados.ponto.rotulo} (${dados.ponto.y})`, HUD.fonte.pequena, CORES_UI.destaque).setOrigin(0, 0.5);
+
+  dados.curvas.forEach((curva, i) => {
+    const ly = area.base + ESTILO.margemInferior + i * ESTILO.legendaLinha + ESTILO.legendaLinha / 2;
+    g.lineStyle(ESTILO.espessuraCurva, curva.cor).lineBetween(area.esquerda, ly, area.esquerda + ESTILO.legendaTraco, ly);
+    criarTexto(cena, area.esquerda + ESTILO.legendaTraco + 6, ly, curva.rotulo, HUD.fonte.pequena).setOrigin(0, 0.5);
+  });
+}
+
+function desenharEixos(
+  cena: Phaser.Scene,
+  g: Phaser.GameObjects.Graphics,
+  area: { esquerda: number; direita: number; topo: number; base: number },
+  dados: DadosGrafico,
+  escX: Escala,
+  escY: Escala,
+  yMax: number,
+): void {
+  g.lineStyle(1, ESTILO.corEixo);
+  g.lineBetween(area.esquerda, area.base, area.direita, area.base);
+  g.lineBetween(area.esquerda, area.base, area.esquerda, area.topo);
+
+  const pequena = HUD.fonte.pequena;
+  for (const m of marcasEixo(dados.xMax, ESTILO.marcas)) {
+    g.lineBetween(escX(m), area.base, escX(m), area.base + 3);
+    criarTexto(cena, escX(m), area.base + 4, String(m), pequena, CORES_UI.apagado).setOrigin(0.5, 0);
+  }
+  const marcasY = dados.escalaY === 'log' ? potenciasDe10(yMax) : marcasEixo(yMax, ESTILO.marcas);
+  for (const m of marcasY) {
+    g.lineBetween(area.esquerda - 3, escY(m), area.esquerda, escY(m));
+    criarTexto(cena, area.esquerda - 5, escY(m), String(m), pequena, CORES_UI.apagado).setOrigin(1, 0.5);
+  }
+  criarTexto(cena, area.direita, area.base - 4, dados.rotuloX, pequena, CORES_UI.apagado).setOrigin(1, 1);
+  criarTexto(cena, area.esquerda + 4, area.topo, dados.rotuloY, pequena, CORES_UI.apagado).setOrigin(0, 0);
+}
