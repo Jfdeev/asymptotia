@@ -63,6 +63,13 @@ describe('SaveSystem', () => {
     });
   });
 
+  it('aceita todos os itens do jogo, incluindo a Espada Divisora', () => {
+    const { save } = criar();
+    const comItens = { ...progresso, itens: ['grimorio', 'lanterna', 'espada'] as const };
+    save.salvar(comItens);
+    expect(save.carregar()).toEqual(comItens);
+  });
+
   it('apaga o save', () => {
     const { save } = criar();
     save.salvar(progresso);

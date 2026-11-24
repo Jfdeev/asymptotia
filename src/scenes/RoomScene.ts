@@ -1,30 +1,40 @@
 import Phaser from 'phaser';
 import { TEXTURAS } from '../assets/manifest';
-import { BUSCA_VISUAL, CAMADAS, CAMERA, HEROI, INTERACAO, TILE } from '../config';
+import { CAMADAS, CAMERA, HEROI, INTERACAO, SALA_VISUAL, TILE } from '../config';
 import { type ChaveFala, type Fala, FALAS, TEXTOS } from '../data/dialogos';
 import { carregarSala, pontoDeEntrada } from '../rooms/parser';
 import type { Celula, DefinicaoSala, Entidade, TipoEntidade } from '../rooms/tipos';
 import { limitar, limitesDaCamera } from '../systems/camera';
 import { indiceMaisProximo } from '../systems/interacao';
 import { velocidadeDoHeroi } from '../systems/movimento';
-import { concederItem, concluiu, moverPara, possui, registrarConclusao } from '../systems/progresso';
+import { concederItem, concluiu, type Item, moverPara, possui, registrarConclusao } from '../systems/progresso';
 import { progressoAtual } from '../systems/ProgressoAtual';
-import { relatorioBusca } from '../systems/relatorios';
+import { type DadosRelatorio, relatorioBusca, relatorioOrdenacao } from '../systems/relatorios';
 import { ResourceMeter } from '../systems/ResourceMeter';
 import { obterSala } from '../systems/RoomManager';
 import { CENAS, type DadosHud, type DadosOverlay, type DadosSala, REGISTRO_HUD, REGISTRO_INTROS } from './chaves';
 import { ControladorBusca } from './ControladorBusca';
+import { ControladorOrdenacao } from './ControladorOrdenacao';
 import type { DadosDialogo } from './DialogScene';
 import type { DadosGrimorio } from './GrimorioScene';
 import type { DadosPausa } from './PauseScene';
-import { criarTexto } from '../ui/widgets';
+import { CORES_UI, criarTexto } from '../ui/widgets';
 
 const TEXTURA_ENTIDADE: Record<TipoEntidade, string> = {
   bau: TEXTURAS.bau,
   porta: TEXTURAS.porta,
   npc: TEXTURAS.sabio,
   placa: TEXTURAS.placa,
+  pilar: TEXTURAS.pilar,
+  balanca: TEXTURAS.balanca,
+  fusao: TEXTURAS.altarFusao,
 };
+
+/** Itens mostrados na HUD, na ordem em que são ganhos. */
+const ITENS_NA_HUD: readonly Item[] = ['lanterna', 'espada'];
+
+/** Fala do Sábio ao ganhar cada item. */
+const FALA_DO_ITEM: Partial<Record<Item, ChaveFala>> = { lanterna: 'lanterna_ganha', espada: 'espada_ganha' };
 
 interface ObjetoInterativo {
   readonly entidade: Entidade;
@@ -34,7 +44,7 @@ interface ObjetoInterativo {
 }
 
 type Teclas = Record<
-  'cima' | 'baixo' | 'esquerda' | 'direita' | 'w' | 'a' | 's' | 'd' | 'e' | 'espaco' | 'r' | 'esc' | 'g',
+  'cima' | 'baixo' | 'esquerda' | 'direita' | 'w' | 'a' | 's' | 'd' | 'e' | 'espaco' | 'r' | 'esc' | 'g' | 'j',
   Phaser.Input.Keyboard.Key
 >;
 
@@ -51,7 +61,10 @@ export class RoomScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text;
   private recurso: ResourceMeter | null = null;
   private busca: ControladorBusca | null = null;
+  private ordenacao: ControladorOrdenacao | null = null;
   private saidaTrancada: ObjetoInterativo | null = null;
+  /** Portas da vila seladas até a masmorra anterior ser vencida. */
+  private portasSeladas: ObjetoInterativo[] = [];
   /** Sala encerrada (falhou): o herói não se move até reiniciar. */
   private encerrada = false;
   private larguraMapa = 0;
@@ -65,7 +78,9 @@ export class RoomScene extends Phaser.Scene {
     this.objetos = [];
     this.recurso = null;
     this.busca = null;
+    this.ordenacao = null;
     this.saidaTrancada = null;
+    this.portasSeladas = [];
     this.encerrada = false;
   }
 
@@ -93,6 +108,8 @@ export class RoomScene extends Phaser.Scene {
       imagem.setDepth(CAMADAS.objetos);
       this.objetos.push({ entidade, imagem, aberto: false });
     }
+
+    this.aplicarTrancasESelos();
 
     const entrada = centro(pontoDeEntrada(sala, this.dados.origemId));
     this.heroi = this.physics.add.image(entrada.x, entrada.y, TEXTURAS.heroi).setDepth(CAMADAS.heroi);
@@ -156,6 +173,8 @@ export class RoomScene extends Phaser.Scene {
 
     if (alvo && (JustDown(t.e) || JustDown(t.espaco))) {
       this.interagir(alvo);
+    } else if (alvo?.entidade.tipo === 'pilar' && JustDown(t.j)) {
+      this.ordenacao?.dividir(alvo.imagem);
     } else if (JustDown(t.r)) {
       this.reiniciar();
     } else if (JustDown(t.g)) {
@@ -195,26 +214,69 @@ export class RoomScene extends Phaser.Scene {
       r: K.R,
       esc: K.ESC,
       g: K.G,
+      j: K.J,
     }) as Teclas;
   }
 
-  /** Liga os baús ao controlador do puzzle e tranca a porta de saída se a sala ainda não foi vencida. */
+  /** Liga baús ou pilares ao controlador do puzzle e tranca a porta de saída se a sala ainda não foi vencida. */
   private montarPuzzle(): void {
-    const { puzzle } = this.def;
-    if (!puzzle || !this.recurso) return;
+    const { puzzle, nome } = this.def;
+    const recurso = this.recurso;
+    if (!puzzle || !recurso) return;
 
     if (!concluiu(progressoAtual.valor, this.def.id)) {
-      this.saidaTrancada =
-        this.objetos.find((o) => o.entidade.tipo === 'porta' && o.entidade.simbolo === puzzle.saida) ?? null;
+      this.saidaTrancada = this.porta(puzzle.saida);
       this.saidaTrancada?.imagem.setTexture(TEXTURAS.portaTrancada);
     }
 
-    const baus = this.objetos.filter((o) => o.entidade.tipo === 'bau');
-    this.busca = new ControladorBusca(this, puzzle, baus, this.recurso, possui(progressoAtual.valor, 'lanterna'), {
-      aoGastarRecurso: () => this.publicarHud(),
-      aoAchar: (aberturas) => this.concluirBusca(aberturas),
-      aoFalhar: (fala) => this.falhar(fala),
-    });
+    const aoGastarRecurso = () => this.publicarHud();
+    const aoFalhar = (fala: Fala) => this.falhar(fala);
+    if (puzzle.tipo === 'busca') {
+      const baus = this.objetosDoTipo('bau');
+      this.busca = new ControladorBusca(this, puzzle, baus, recurso, possui(progressoAtual.valor, 'lanterna'), {
+        aoGastarRecurso,
+        aoFalhar,
+        aoAchar: (aberturas) => this.concluir(relatorioBusca(nome, baus.length, aberturas, puzzle.ordenado)),
+      });
+    } else {
+      const pilares = this.objetosDoTipo('pilar').map((o) => o.imagem);
+      this.ordenacao = new ControladorOrdenacao(this, puzzle, pilares, recurso, {
+        aoGastarRecurso,
+        aoFalhar,
+        aoAvisar: (fala) => this.abrirDialogo(fala),
+        aoConcluir: (comparacoes) =>
+          this.concluir(relatorioOrdenacao(nome, pilares.length, comparacoes, puzzle.exigeProva)),
+      });
+    }
+  }
+
+  /** Vila: portas seladas até a masmorra anterior acabar, e um selo sobre as já vencidas. */
+  private aplicarTrancasESelos(): void {
+    const p = progressoAtual.valor;
+    for (const [simbolo, requisito] of Object.entries(this.def.trancas ?? {})) {
+      const porta = this.porta(simbolo);
+      if (porta && !concluiu(p, requisito)) {
+        porta.imagem.setTexture(TEXTURAS.portaTrancada);
+        this.portasSeladas.push(porta);
+      }
+    }
+    for (const [simbolo, salaFinal] of Object.entries(this.def.selos ?? {})) {
+      const porta = this.porta(simbolo);
+      if (porta && concluiu(p, salaFinal)) {
+        criarTexto(this, porta.imagem.x, porta.imagem.y - SALA_VISUAL.alturaSelo, TEXTOS.hud.selo, SALA_VISUAL.fonteSelo, CORES_UI.destaque)
+          .setResolution(TILE.escala)
+          .setOrigin(0.5)
+          .setDepth(CAMADAS.prompt);
+      }
+    }
+  }
+
+  private porta(simbolo: string): ObjetoInterativo | null {
+    return this.objetos.find((o) => o.entidade.tipo === 'porta' && o.entidade.simbolo === simbolo) ?? null;
+  }
+
+  private objetosDoTipo(tipo: TipoEntidade): ObjetoInterativo[] {
+    return this.objetos.filter((o) => o.entidade.tipo === tipo);
   }
 
   /** Mostra a fala de entrada da sala uma vez por sessão (e não em salas já vencidas). */
@@ -230,7 +292,9 @@ export class RoomScene extends Phaser.Scene {
 
   /** Mostra "[E] ..." sobre o objeto interativo mais próximo e o retorna. */
   private atualizarPrompt(): ObjetoInterativo | null {
-    const candidatos = this.objetos.filter((o) => !o.aberto);
+    // Pilares só reagem à Espada Divisora (J); sem ela, não há o que fazer com eles.
+    const espada = this.ordenacao !== null && possui(progressoAtual.valor, 'espada');
+    const candidatos = this.objetos.filter((o) => !o.aberto && (o.entidade.tipo !== 'pilar' || espada));
     const indice = indiceMaisProximo(
       { x: this.heroi.x, y: this.heroi.y },
       candidatos.map((o) => ({ x: o.imagem.x, y: o.imagem.y })),
@@ -253,7 +317,11 @@ export class RoomScene extends Phaser.Scene {
     switch (entidade.tipo) {
       case 'porta':
         if (alvo === this.saidaTrancada) {
-          this.abrirDialogo(FALAS.porta_trancada);
+          this.abrirDialogo(FALAS[this.ordenacao ? 'porta_trancada_pilares' : 'porta_trancada']);
+          return;
+        }
+        if (this.portasSeladas.includes(alvo)) {
+          this.abrirDialogo(FALAS.porta_selada);
           return;
         }
         this.scene.restart({ salaId: entidade.destino!, origemId: this.def.id } satisfies DadosSala);
@@ -261,6 +329,14 @@ export class RoomScene extends Phaser.Scene {
       case 'npc':
       case 'placa':
         this.abrirDialogo(FALAS[entidade.fala!]);
+        return;
+      case 'balanca':
+      case 'fusao':
+        if (this.ordenacao) {
+          this.abrirOverlay(CENAS.pilares, this.ordenacao.dadosDoAltar(entidade.tipo, CENAS.sala));
+        }
+        return;
+      case 'pilar':
         return;
       case 'bau':
         if (this.busca) {
@@ -280,9 +356,9 @@ export class RoomScene extends Phaser.Scene {
     }
   }
 
-  private concluirBusca(aberturas: number): void {
-    const { puzzle, concedeItem, nome, id } = this.def;
-    const relatorio = relatorioBusca(nome, this.objetos.filter((o) => o.entidade.tipo === 'bau').length, aberturas, puzzle!.ordenado);
+  /** Sala vencida: registra a marca, concede o item, destranca a saída e abre o Relatório. */
+  private concluir(relatorio: DadosRelatorio): void {
+    const { concedeItem, id } = this.def;
     const ganhouItem = concedeItem !== undefined && !possui(progressoAtual.valor, concedeItem);
     progressoAtual.atualizar((p) => {
       const concluido = registrarConclusao(p, id, relatorio.marca, relatorio.classes);
@@ -291,7 +367,7 @@ export class RoomScene extends Phaser.Scene {
     this.publicarHud();
     this.destrancarSaida();
 
-    const falaItem: ChaveFala | null = ganhouItem && concedeItem === 'lanterna' ? 'lanterna_ganha' : null;
+    const falaItem = ganhouItem ? FALA_DO_ITEM[concedeItem] : undefined;
     this.abrirOverlay(CENAS.grimorio, {
       retorno: CENAS.sala,
       modo: 'relatorio',
@@ -309,7 +385,7 @@ export class RoomScene extends Phaser.Scene {
     this.tweens.add({
       targets: porta.imagem,
       alpha: { from: 0.2, to: 1 },
-      duration: BUSCA_VISUAL.duracaoPorta,
+      duration: SALA_VISUAL.duracaoPorta,
       repeat: 2,
     });
   }
@@ -327,8 +403,8 @@ export class RoomScene extends Phaser.Scene {
     // Com zoom, a câmera amplia o retângulo a partir do centro: ele sobra para fora e cobre a tela toda.
     this.tweens.add({
       targets: escuro,
-      fillAlpha: BUSCA_VISUAL.alfaEscuro,
-      duration: BUSCA_VISUAL.duracaoEscurecer,
+      fillAlpha: SALA_VISUAL.alfaEscuro,
+      duration: SALA_VISUAL.duracaoEscurecer,
       onComplete: () => this.oferecerNovaTentativa(fala),
     });
   }
@@ -368,7 +444,7 @@ export class RoomScene extends Phaser.Scene {
       this.def.recurso && this.recurso
         ? { rotulo: TEXTOS.recursos[this.def.recurso.tipo], atual: this.recurso.atual, maximo: this.recurso.maximo }
         : undefined;
-    const itens = possui(progressoAtual.valor, 'lanterna') ? [TEXTOS.hud.lanterna] : [];
+    const itens = ITENS_NA_HUD.filter((i) => possui(progressoAtual.valor, i)).map((i) => TEXTOS.itens[i]);
     this.registry.set(REGISTRO_HUD, { nomeSala: this.def.nome, recurso, itens } satisfies DadosHud);
   }
 }

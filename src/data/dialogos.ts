@@ -22,6 +22,7 @@ export const FALAS = {
       'Leve este Grimório. Ele vai registrar cada estratégia que você usar. Abra-o com G.',
       'Lembre-se: cada sala tem um recurso limitado. Se ele acabar, sua estratégia não escala.',
       'A porta a leste leva à Cripta dos Baús. Comece por lá.',
+      'Depois dela, a porta ao sul leva ao Templo dos Pilares.',
     ],
   },
   placa_movimento: {
@@ -101,6 +102,81 @@ export const FALAS = {
       'Em salas de busca, ela ilumina o baú do meio dos candidatos que ainda restam.',
     ],
   },
+  porta_trancada_pilares: {
+    falante: NARRADOR,
+    linhas: ['A porta está trancada. Ela abre quando os pilares estiverem do mais leve ao mais pesado.'],
+  },
+  porta_selada: {
+    falante: NARRADOR,
+    linhas: ['Um selo mantém esta porta fechada. Ela só abre depois que você vencer a masmorra anterior.'],
+  },
+  m2_s1_entrada: {
+    falante: SABIO,
+    linhas: [
+      'O Templo dos Pilares. Cada pilar tem um peso, mas os véus escondem qual.',
+      'No Altar da Balança você compara dois pilares: ela só diz qual é o mais pesado, e cada comparação gasta 1 de energia.',
+      'Trocar dois pilares vizinhos é grátis. Deixe a fileira do mais leve ao mais pesado e confirme.',
+    ],
+  },
+  m2_s2_entrada: {
+    falante: SABIO,
+    linhas: [
+      'Oito pilares e 28 de energia: exatamente n(n−1)/2, o número de pares.',
+      'Comparar vizinhos e trocar, como no Bubble ou no Insertion Sort, cabe no pior caso.',
+    ],
+  },
+  m2_s3_entrada: {
+    falante: SABIO,
+    linhas: [
+      'Dezesseis pilares, quase todos fora do lugar, e só 56 de energia.',
+      'Comparar vizinhos aqui custaria mais do que você tem. Use a Espada Divisora: J, de frente para a fileira.',
+      'Depois, o Altar da Fusão junta dois segmentos ordenados comparando só as frentes.',
+    ],
+  },
+  m2_s4_entrada: {
+    falante: SABIO,
+    linhas: [
+      'A Sala Serena. Só 7 de energia para 8 pilares.',
+      'Para confirmar, você precisa provar a ordem: comparar cada pilar com o vizinho.',
+    ],
+  },
+  m2_s1_dica: {
+    falante: SABIO,
+    linhas: ['Compare dois vizinhos; se o da esquerda for o mais pesado, troque. Repita até não sobrar par fora de ordem.'],
+  },
+  m2_s2_dica: {
+    falante: SABIO,
+    linhas: [
+      'Insertion Sort: pegue o próximo pilar e vá trocando para a esquerda enquanto ele for mais leve que o vizinho.',
+      'Nunca compare duas vezes o mesmo par: o histórico da Balança guarda tudo.',
+    ],
+  },
+  m2_s3_dica: {
+    falante: SABIO,
+    linhas: [
+      'Divida a fileira com a Espada até cada segmento ter 1 pilar: um pilar sozinho já está ordenado.',
+      'Depois funda segmentos vizinhos de mesmo tamanho: 1+1, 2+2, 4+4, 8+8. No máximo 49 comparações.',
+    ],
+  },
+  m2_s4_dica: {
+    falante: SABIO,
+    linhas: [
+      'Compare cada pilar só com o vizinho da direita: A com B, B com C, e assim por diante.',
+      'Se nenhum par estiver fora de ordem, a fileira já está ordenada. Esse é o melhor caso: Ω(n).',
+    ],
+  },
+  ordenacao_sem_prova: {
+    falante: SABIO,
+    linhas: ['Ainda não. Você só pode confirmar depois de comparar cada par de vizinhos e ver que estão em ordem.'],
+  },
+  espada_ganha: {
+    falante: SABIO,
+    linhas: [
+      'Você ganhou a Espada Divisora!',
+      'De frente para uma fileira, aperte J para partir o segmento ao meio.',
+      'Dividir até sobrar 1 pilar e depois fundir: isso é o Merge Sort.',
+    ],
+  },
 } as const satisfies Record<string, Fala>;
 
 export type ChaveFala = keyof typeof FALAS;
@@ -144,13 +220,22 @@ export const TEXTOS = {
     porta: '[E] Entrar',
     npc: '[E] Falar',
     placa: '[E] Ler',
+    pilar: '[J] Dividir',
+    balanca: '[E] Balança',
+    fusao: '[E] Fundir',
   },
   hud: {
     dicas: 'E interagir  ·  G Grimório  ·  R reiniciar  ·  Esc pausa',
+    selo: '★',
+  },
+  itens: {
+    grimorio: 'Grimório',
     lanterna: 'Lanterna Binária',
+    espada: 'Espada Divisora',
   },
   recursos: {
     tocha: 'Tocha',
+    energia: 'Energia',
   },
   runas: {
     maior: '▲',
@@ -163,6 +248,10 @@ export const TEXTOS = {
     m1_s2: 'Cripta dos Baús — Sala 1.2',
     m1_s3: 'Cripta dos Baús — Sala 1.3',
     m1_s4: 'Cripta dos Baús — Sala do Caos',
+    m2_s1: 'Templo dos Pilares — Sala 2.1',
+    m2_s2: 'Templo dos Pilares — Sala 2.2',
+    m2_s3: 'Templo dos Pilares — Sala 2.3',
+    m2_s4: 'Templo dos Pilares — Sala Serena',
   } as Readonly<Record<string, string>>,
   grimorio: {
     titulo: 'GRIMÓRIO',
@@ -174,7 +263,8 @@ export const TEXTOS = {
     bestiario: 'Bestiário das Complexidades',
     bloqueado: '???',
     eixoX: 'n',
-    eixoY: 'aberturas',
+    eixoYBusca: 'aberturas',
+    eixoYOrdenacao: 'comparações',
     voce: 'você',
   },
   bestiario: {
@@ -195,6 +285,36 @@ export const TEXTOS = {
     semOrdem: 'Melhor possível sem ordem',
     curvaLinear: 'linear: n',
     curvaBinaria: 'binária: ⌊log₂ n⌋+1',
+  },
+  ordenacao: {
+    conceito: 'Ordenação por comparação e divisão e conquista',
+    conceitoSerena: 'Melhor caso: provar a ordem custa Ω(n)',
+    suas: 'Suas comparações',
+    quadratica: 'Bubble/Insertion (pior caso)',
+    merge: 'Merge Sort (pior caso)',
+    passada: 'Passada única (melhor caso)',
+    mergeNaFileira: 'Merge Sort nesta fileira',
+    curvaQuadratica: 'n(n−1)/2',
+    curvaMerge: 'Merge Sort (pior caso)',
+    curvaPassada: 'passada: n−1',
+  },
+  balanca: {
+    tituloBalanca: 'ALTAR DA BALANÇA',
+    tituloFusao: 'ALTAR DA FUSÃO',
+    energia: (atual: number, maximo: number) => `Energia: ${atual}/${maximo}`,
+    ajudaBalanca: '←/→ cursor   E pôr na balança   T trocar com o da direita   C confirmar   Esc sair',
+    ajudaEscolhaFusao: '←/→ escolher a fronteira   E fundir os dois segmentos   Esc sair',
+    ajudaFusao: 'C comparar as frentes   ← frente da esquerda   → frente da direita',
+    semSegmentos: 'Só há um segmento. Divida a fileira com a Espada (J) primeiro.',
+    historico: 'Histórico',
+    comparacao: (pesado: string, leve: string) => `${pesado} > ${leve}`,
+    frenteMaisLeve: (letra: string) => `Frente mais leve: ${letra}`,
+    esquerda: 'Esquerda',
+    direita: 'Direita',
+    resultado: 'Resultado',
+    trocaProibida: 'Esses pilares estão em segmentos diferentes.',
+    marcado: (letra: string) => `${letra} está na balança. Escolha o outro pilar.`,
+    oculto: '?',
   },
 } as const;
 
@@ -225,4 +345,43 @@ export const TEXTOS_BUSCA = {
     `Sem ordem, abrir um baú não diz nada sobre os outros, e o Espírito pôde deixar a chave no último. ` +
     `O pior caso é abrir todos os ${n}: Θ(n). A busca binária só funciona porque a entrada ordenada permite descartar metade: ` +
     `ordenação é uma pré-condição, não um detalhe.`,
+} as const;
+
+/** Letra que identifica um pilar (o id é fixo; a posição muda com as trocas). */
+export function letraDoPilar(id: number): string {
+  return String.fromCharCode('A'.charCodeAt(0) + id);
+}
+
+/** Textos dinâmicos da Masmorra 2. */
+export const TEXTOS_ORDENACAO = {
+  falhaEnergia: (n: number, comparacoes: number, inversoes: number, quadratico: number, merge: number): Fala => ({
+    falante: SABIO,
+    linhas: [
+      `A energia acabou depois de ${comparacoes} comparações, e a fileira ainda tem ${inversoes} par(es) fora de ordem.`,
+      `Comparar vizinho a vizinho pode exigir n(n−1)/2 = ${quadratico} comparações com ${n} pilares.`,
+      `Dividindo e fundindo (Merge Sort), ${merge} bastam no pior caso.`,
+    ],
+  }),
+  falhaOrdem: (antes: string, pesoAntes: number, depois: string, pesoDepois: number): Fala => ({
+    falante: SABIO,
+    linhas: [
+      `Os véus caíram: ${antes} pesa ${pesoAntes} e está antes de ${depois}, que pesa ${pesoDepois}.`,
+      'A fileira não estava em ordem crescente. Sem comparar, a ordem é só um palpite.',
+    ],
+  }),
+  falhaSemProva: (n: number): Fala => ({
+    falante: SABIO,
+    linhas: [
+      'A energia acabou antes de você comparar todos os vizinhos.',
+      `Provar que ${n} pilares estão em ordem exige n − 1 = ${n - 1} comparações: cada pilar com o seguinte, sem repetir.`,
+    ],
+  }),
+  explicacao: (n: number, comparacoes: number, quadratico: number, merge: number): string =>
+    `Você ordenou ${n} pilares com ${comparacoes} comparações. ` +
+    `Comparar vizinhos (Bubble/Insertion) pode exigir n(n−1)/2 = ${quadratico}: Θ(n²). ` +
+    `Dividir ao meio e fundir (Merge Sort) nunca passa de ${merge}: Θ(n log n), e nenhum algoritmo por comparação faz melhor no pior caso.`,
+  explicacaoSerena: (n: number, comparacoes: number, merge: number): string =>
+    `Você provou a ordem com ${comparacoes} comparações. Numa fileira já ordenada, a passada única gasta n − 1 = ${n - 1}: ` +
+    `é o melhor caso, Ω(n), pois cada pilar precisa ser comparado ao menos uma vez. ` +
+    `O Merge Sort gastaria ${merge} aqui: o algoritmo certo depende da entrada.`,
 } as const;

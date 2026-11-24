@@ -33,4 +33,21 @@ Registro das escolhas feitas onde a spec estava ambígua ou onde o ambiente exig
 | 20 | O diagnóstico de falha distingue busca linear (aberturas consecutivas na mesma direção) das demais, que recebem o texto com candidatos restantes e baús desperdiçados. | Atende ao texto específico da seção 8 sem um classificador complexo. |
 | 21 | Save sobe para a **versão 2** (itens, melhores marcas, bestiário); saves v1 são migrados. O progresso vive em memória (`ProgressoAtual`) e é persistido a cada mudança. | Se o `localStorage` falhar, a partida continua sem perder estado. |
 | 22 | A fala de entrada de cada sala aparece uma vez por sessão e não aparece em salas já concluídas. | Evita repetir o texto a cada R. |
-| 23 | O Índice do Grimório (G) lista salas concluídas com a melhor marca e o Bestiário; o selo visual das masmorras concluídas na vila fica para depois. | O selo só faz sentido com mais de uma masmorra. |
+| 23 | O Índice do Grimório (G) lista salas concluídas com a melhor marca e o Bestiário. O selo visual das masmorras concluídas na vila entrou no M2 (decisão 34). | O selo só fazia sentido com mais de uma masmorra. |
+
+## M2 — Masmorra 2 (Templo dos Pilares)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| 24 | Os pilares são identificados por **letras fixas** (A, B, C…); os pesos são 1..n e só aparecem ao confirmar. | As letras acompanham o pilar nas trocas, e o histórico de comparações ("C > A") continua válido. |
+| 25 | A Espada Divisora funciona **só no mundo**: J perto de um pilar parte ao meio o segmento dele (a metade esquerda fica com o pilar a mais). | Segue a spec ("de frente para a fileira"). Os segmentos aparecem como plataformas separadas sob os pilares. |
+| 26 | Trocas só valem **dentro de um segmento**. | Pilares em plataformas diferentes estão separados; trocar entre elas desfaria a divisão. |
+| 27 | O Altar da Fusão aceita quaisquer dois segmentos vizinhos e não verifica se estão ordenados; escolher uma frente sem comparar também é permitido (é um palpite). Erros só aparecem ao confirmar. | Regra mais simples. O aprendizado vem do diagnóstico, que mostra o primeiro par fora de ordem. |
+| 28 | Energia em 0 **não** é falha por si só. A sala falha ao comparar sem energia, ao confirmar uma fileira fora de ordem ou, na Sala Serena, quando a energia acaba sem a prova completa. | Na 2.2 e na 2.4 a solução esperada gasta exatamente toda a energia (28 e 7). |
+| 29 | A prova da Sala Serena exige uma comparação **direta** entre cada par de vizinhos, registrada pela identidade dos pilares. Trocas são permitidas desde que a fileira final esteja provada. Confirmar sem prova, ainda com energia, mostra um aviso e não encerra a sala. | Trocas não conseguem fabricar uma prova falsa. A spec pede "comparar todos os pares adjacentes". |
+| 30 | Um único overlay (`PuzzleOverlayPilares`) com dois modos: Balança e Fusão. Não dá para sair no meio de uma fusão. | Os dois desenham a mesma fileira. Sair no meio deixaria um segmento pela metade. |
+| 31 | Teclas do overlay: ←/→ (ou A/D) cursor, E põe na balança ou inicia a fusão, T troca com o vizinho da direita, C confirma (Balança) ou compara as frentes (Fusão), Esc sai. | Teclas livres no overlay. A ajuda aparece no rodapé. |
+| 32 | O Altar da Fusão só existe nas salas depois da Espada (2.3 e 2.4); a Balança existe em todas. | Na 2.4 o jogador pode tentar o Merge Sort e ver que ele gasta mais (12) que a passada única (7). |
+| 33 | A entrada da 2.3 é gerada por amostragem por rejeição com seed (≥ 80 inversões); 2.1 e 2.2 nunca começam já ordenadas. | Simples e reproduzível; os testes conferem as entradas reais das salas. |
+| 34 | A porta 2 da vila fica selada até a 1.4 ser vencida; cada porta mostra um selo ★ quando sua masmorra é concluída. Os requisitos ficam em `trancas` e `selos` na definição da sala. | Seção 6 da spec ("entradas trancadas em sequência" e "selo visual"). |
+| 35 | Os efeitos de falha e porta foram para `SALA_VISUAL` no `config.ts`; o RoomScene escolhe o controlador (`ControladorBusca` ou `ControladorOrdenacao`) pelo tipo do puzzle. | As duas masmorras compartilham escurecimento, diálogo de falha e Relatório. |

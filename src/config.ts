@@ -62,6 +62,26 @@ export const MASMORRA_1 = {
   salaDaLanterna: 'm1_s3',
 } as const;
 
+/**
+ * Masmorra 2 — Templo dos Pilares (ordenação por comparação). Tabela da seção 7.2 da spec.
+ * entrada: 'aleatoria' (seed), 'inversoes' (seed + mínimo de inversões) ou 'ordenada'.
+ * - 2.2: energia 28 = n(n−1)/2, Bubble/Insertion cabem no pior caso.
+ * - 2.3: ≥ 80 inversões ⇒ Insertion gasta > 56; Merge Sort gasta no máximo 49.
+ * - 2.4: já ordenada; energia 7 = n − 1 só permite a passada única (com prova).
+ */
+export const MASMORRA_2 = {
+  salas: [
+    { id: 'm2_s1', n: 4, energia: 10, entrada: 'aleatoria', seed: 201, exigeProva: false },
+    { id: 'm2_s2', n: 8, energia: 28, entrada: 'aleatoria', seed: 202, exigeProva: false },
+    { id: 'm2_s3', n: 16, energia: 56, entrada: 'inversoes', seed: 203, exigeProva: false, minimoInversoes: 80 },
+    { id: 'm2_s4', n: 8, energia: 7, entrada: 'ordenada', seed: 204, exigeProva: true },
+  ],
+  /** Sala ao fim da qual o herói ganha a Espada Divisora. */
+  salaDaEspada: 'm2_s2',
+  /** Masmorra 1 precisa estar concluída para a porta 2 da vila abrir. */
+  requisito: 'm1_s4',
+} as const;
+
 export const BUSCA_VISUAL = {
   /** Altura do número do baú acima dele, em pixels de mundo. */
   alturaNumero: 10,
@@ -69,10 +89,49 @@ export const BUSCA_VISUAL = {
   fonteRuna: 8,
   /** Luz da Lanterna Binária: círculo aditivo pulsando sobre o baú do meio. */
   lanterna: { cor: 0xfff07a, raio: 10, alfaMin: 0.25, alfaMax: 0.6, pulso: 600 },
+} as const;
+
+/** Efeitos comuns às salas de puzzle. */
+export const SALA_VISUAL = {
   /** Escurecimento da sala quando o recurso acaba. */
   alfaEscuro: 0.65,
   duracaoEscurecer: 600,
+  /** Piscada da porta de saída ao destrancar. */
   duracaoPorta: 300,
+  /** Selo de masmorra concluída sobre a porta da vila. */
+  alturaSelo: 12,
+  fonteSelo: 8,
+} as const;
+
+/** Pilares no mundo (letras, plataformas da Espada) e no overlay da Balança/Fusão. */
+export const PILARES_VISUAL = {
+  mundo: {
+    alturaLetra: 10,
+    fonteLetra: 6,
+    fontePeso: 6,
+    alturaPeso: 11,
+    /** Plataforma sob cada segmento: recuo nas pontas (gera o vão entre segmentos) e espessura. */
+    recuoPlataforma: 5,
+    alturaPlataforma: 2,
+    corPlataforma: 0xe76f51,
+  },
+  overlay: {
+    margem: 40,
+    /** Largura máxima de um pilar; encolhe para caber 16 pilares e 15 vãos. */
+    larguraMaxPilar: 56,
+    /** Espaço entre pilares e vão entre segmentos, em frações da largura do pilar. */
+    espacoRelativo: 0.15,
+    vaoRelativo: 0.5,
+    alturaPilar: 90,
+    linhaPilaresY: 150,
+    alturaPlataforma: 6,
+    linhasFusaoY: [150, 230, 310],
+    larguraRotuloFusao: 120,
+    corPilar: 0x9a9a9a,
+    corPilarMarcado: 0xf4c430,
+    corPlataforma: 0xe76f51,
+    corSegmentoEscolhido: 0x2ec4b6,
+  },
 } as const;
 
 export const GRIMORIO = {

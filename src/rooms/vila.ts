@@ -1,7 +1,8 @@
+import { MASMORRA_2 } from '../config';
 import { TEXTOS } from '../data/dialogos';
 import type { DefinicaoSala } from './tipos';
 
-/** Hub: casa do Sábio, placas de tutorial, um baú comum e a porta para a sala de treino. */
+/** Hub: casa do Sábio, placas de tutorial, um baú comum e as portas das masmorras (abertas em sequência). */
 export const vila: DefinicaoSala = {
   id: 'vila',
   nome: TEXTOS.salas.vila,
@@ -19,7 +20,7 @@ export const vila: DefinicaoSala = {
     '#..............................#',
     '#..............................#',
     '#..............................#',
-    '################################',
+    '#################2##############',
   ],
   legenda: {
     '#': 'parede',
@@ -31,8 +32,11 @@ export const vila: DefinicaoSala = {
     k: 'placa',
     C: 'bau',
     '1': 'porta',
+    '2': 'porta',
   },
-  destinos: { '1': 'm1_s1' },
+  destinos: { '1': 'm1_s1', '2': 'm2_s1' },
+  trancas: { '2': MASMORRA_2.requisito },
+  selos: { '1': MASMORRA_2.requisito, '2': 'm2_s4' },
   falas: {
     S: 'sabio_intro',
     m: 'placa_movimento',

@@ -1,6 +1,14 @@
 import { GRIMORIO } from '../config';
-import { type Fala, TEXTOS, TEXTOS_BUSCA } from '../data/dialogos';
+import { type Fala, letraDoPilar, TEXTOS, TEXTOS_BUSCA, TEXTOS_ORDENACAO } from '../data/dialogos';
 import { foiLinear, piorCasoBinaria } from '../logic/busca';
+import {
+  contarInversoes,
+  crescente,
+  Fileira,
+  ordenarPorMergeSort,
+  piorCasoMergeSort,
+  piorCasoQuadratico,
+} from '../logic/ordenacao';
 import type { ClasseBestiario } from './progresso';
 
 /** Curva de referência do gráfico: y = f(x) amostrada nos inteiros. */
@@ -39,7 +47,7 @@ export interface DadosRelatorio {
   readonly classes: readonly ClasseBestiario[];
 }
 
-export const CORES_CURVAS = { linear: 0xe76f51, log: 0x2ec4b6 } as const;
+export const CORES_CURVAS = { linear: 0xe76f51, log: 0x2ec4b6, quadratica: 0xe9c46a, nlogn: 0x8ecae6 } as const;
 
 /** Relatório de uma sala da Masmorra 1. */
 export function relatorioBusca(titulo: string, n: number, aberturas: number, ordenado: boolean): DadosRelatorio {
@@ -57,7 +65,7 @@ export function relatorioBusca(titulo: string, n: number, aberturas: number, ord
     ],
     grafico: {
       rotuloX: TEXTOS.grimorio.eixoX,
-      rotuloY: TEXTOS.grimorio.eixoY,
+      rotuloY: TEXTOS.grimorio.eixoYBusca,
       xMax: Math.ceil(n * GRIMORIO.fatorEixoX),
       curvas: [
         { rotulo: t.curvaLinear, cor: CORES_CURVAS.linear, f: (x) => x },
@@ -87,4 +95,82 @@ export function falaFalhaBusca(
   return foiLinear(aberturas)
     ? TEXTOS_BUSCA.falhaLinear(n, tocha, otimo)
     : TEXTOS_BUSCA.falhaGenerica(n, otimo, candidatos, desperdicadas);
+}
+
+/** Comparações do Merge Sort numa fileira já ordenada de n pilares (executado no próprio modelo). */
+export function mergeSortEmOrdenada(n: number): number {
+  const f = new Fileira(crescente(n));
+  ordenarPorMergeSort(f);
+  return f.comparacoes;
+}
+
+/**
+ * Relatório de uma sala da Masmorra 2. Na Sala Serena (`serena`), a referência é o melhor caso
+ * (passada única, n − 1) contra o Merge Sort rodando na mesma fileira ordenada.
+ */
+export function relatorioOrdenacao(titulo: string, n: number, comparacoes: number, serena: boolean): DadosRelatorio {
+  const t = TEXTOS.ordenacao;
+  const quadratico = piorCasoQuadratico(n);
+  const merge = piorCasoMergeSort(n);
+  const curvas: Curva[] = [
+    { rotulo: t.curvaQuadratica, cor: CORES_CURVAS.quadratica, f: (x) => piorCasoQuadratico(x) },
+    { rotulo: t.curvaMerge, cor: CORES_CURVAS.nlogn, f: (x) => piorCasoMergeSort(Math.max(1, Math.floor(x))) },
+  ];
+  const base = {
+    titulo,
+    grafico: {
+      rotuloX: TEXTOS.grimorio.eixoX,
+      rotuloY: TEXTOS.grimorio.eixoYOrdenacao,
+      xMax: Math.ceil(n * GRIMORIO.fatorEixoX),
+      curvas: serena
+        ? [...curvas, { rotulo: t.curvaPassada, cor: CORES_CURVAS.linear, f: (x: number) => Math.max(0, x - 1) }]
+        : curvas,
+      ponto: { x: n, y: comparacoes, rotulo: TEXTOS.grimorio.voce },
+      escalaY: 'linear' as const,
+    },
+    marca: comparacoes,
+  };
+  if (serena) {
+    const mergeAqui = mergeSortEmOrdenada(n);
+    return {
+      ...base,
+      conceito: t.conceitoSerena,
+      linhas: [
+        { rotulo: t.suas, valor: comparacoes },
+        { rotulo: t.passada, valor: n - 1, classe: 'Ω(n)' },
+        { rotulo: t.mergeNaFileira, valor: mergeAqui, classe: 'Θ(n log n)' },
+      ],
+      explicacao: TEXTOS_ORDENACAO.explicacaoSerena(n, comparacoes, mergeAqui),
+      classes: ['linear', 'nlogn'],
+    };
+  }
+  return {
+    ...base,
+    conceito: t.conceito,
+    linhas: [
+      { rotulo: t.suas, valor: comparacoes },
+      { rotulo: t.quadratica, valor: quadratico, classe: 'Θ(n²)' },
+      { rotulo: t.merge, valor: merge, classe: 'Θ(n log n)' },
+    ],
+    explicacao: TEXTOS_ORDENACAO.explicacao(n, comparacoes, quadratico, merge),
+    classes: ['nlogn', 'quadratica'],
+  };
+}
+
+/** Diagnóstico do Sábio quando a energia acaba (ou, na Sala Serena, quando não sobra energia para a prova). */
+export function falaFalhaEnergia(f: Fileira, exigeProva: boolean): Fala {
+  if (exigeProva) return TEXTOS_ORDENACAO.falhaSemProva(f.n);
+  return TEXTOS_ORDENACAO.falhaEnergia(
+    f.n,
+    f.comparacoes,
+    contarInversoes(f.pesos),
+    piorCasoQuadratico(f.n),
+    piorCasoMergeSort(f.n),
+  );
+}
+
+/** Diagnóstico ao confirmar uma fileira fora de ordem: mostra o primeiro par trocado. */
+export function falaFalhaOrdem(f: Fileira, indice: number): Fala {
+  const [a, b] = [f.ordem[indice], f.ordem[indice + 1]];
+  return TEXTOS_ORDENACAO.falhaOrdem(letraDoPilar(a.id), a.peso, letraDoPilar(b.id), b.peso);
 }

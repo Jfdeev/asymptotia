@@ -5,6 +5,7 @@ import { ControlsScene } from './scenes/ControlsScene';
 import { DialogScene } from './scenes/DialogScene';
 import { GrimorioScene } from './scenes/GrimorioScene';
 import { PauseScene } from './scenes/PauseScene';
+import { PuzzleOverlayPilares } from './scenes/PuzzleOverlayPilares';
 import { RoomScene } from './scenes/RoomScene';
 import { TitleScene } from './scenes/TitleScene';
 import { UIScene } from './scenes/UIScene';
@@ -26,5 +27,5 @@ new Phaser.Game({
     arcade: { gravity: { x: 0, y: 0 }, debug: false },
   },
   // Ordem importa: cenas posteriores são desenhadas por cima.
-  scene: [BootScene, TitleScene, RoomScene, UIScene, GrimorioScene, DialogScene, PauseScene, ControlsScene],
+  scene: [BootScene, TitleScene, RoomScene, UIScene, PuzzleOverlayPilares, GrimorioScene, DialogScene, PauseScene, ControlsScene],
 });

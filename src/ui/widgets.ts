@@ -4,6 +4,8 @@ import { MenuEstado } from './MenuEstado';
 
 export const CORES_UI = {
   texto: '#f4f1de',
+  /** Texto sobre fundos claros (pilares do overlay). */
+  textoEscuro: '#1a1423',
   destaque: '#f4c430',
   apagado: '#8d86a8',
   painel: 0x14111f,

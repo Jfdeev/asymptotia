@@ -2,11 +2,11 @@ import type { ChaveFala } from '../data/dialogos';
 import type { Item } from '../systems/progresso';
 
 export type TipoTile = 'parede' | 'chao';
-export type TipoEntidade = 'bau' | 'porta' | 'npc' | 'placa';
+export type TipoEntidade = 'bau' | 'porta' | 'npc' | 'placa' | 'pilar' | 'balanca' | 'fusao';
 /** O que um caractere do mapa ASCII pode significar. */
 export type Simbolo = TipoTile | TipoEntidade | 'spawn';
 
-export type TipoRecurso = 'tocha';
+export type TipoRecurso = 'tocha' | 'energia';
 
 export interface Celula {
   readonly col: number;
@@ -25,8 +25,12 @@ export interface DefinicaoSala {
   readonly falas?: Readonly<Record<string, ChaveFala>>;
   /** Recurso limitado da sala (ausente na vila). */
   readonly recurso?: { readonly tipo: TipoRecurso; readonly maximo: number };
-  /** Quebra-cabeça da sala; os baús do mapa são os baús do puzzle, da esquerda para a direita. */
-  readonly puzzle?: PuzzleBusca;
+  /** Quebra-cabeça da sala; baús ou pilares do mapa entram no puzzle da esquerda para a direita. */
+  readonly puzzle?: PuzzleBusca | PuzzleOrdenacao;
+  /** Portas que só abrem depois que a sala indicada for concluída (caractere → id da sala). */
+  readonly trancas?: Readonly<Record<string, string>>;
+  /** Portas que exibem um selo quando a sala indicada (o fim da masmorra) for concluída. */
+  readonly selos?: Readonly<Record<string, string>>;
   /** Fala mostrada ao entrar na sala (uma vez por sessão). */
   readonly falaEntrada?: ChaveFala;
   /** Dica oferecida pelo Sábio quando o jogador falha. */
@@ -42,6 +46,15 @@ export interface PuzzleBusca {
   /** Seed do desempate do adversário e do embaralhamento dos números. */
   readonly seed: number;
   /** Caractere da porta que só abre quando a sala é concluída. */
+  readonly saida: string;
+}
+
+export interface PuzzleOrdenacao {
+  readonly tipo: 'ordenacao';
+  /** Pesos ocultos dos pilares, da esquerda para a direita. */
+  readonly pesos: readonly number[];
+  /** Sala Serena: só aceita confirmar depois de comparar cada par vizinho. */
+  readonly exigeProva: boolean;
   readonly saida: string;
 }
 

@@ -17,6 +17,8 @@ export const TEXTURAS = {
   sabio: 'sabio',
   placa: 'placa',
   pilar: 'pilar',
+  balanca: 'balanca',
+  altarFusao: 'altar_fusao',
   engrenagem: 'engrenagem',
   cristal: 'cristal',
 } as const;

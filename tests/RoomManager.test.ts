@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MASMORRA_1 } from '../src/config';
+import { MASMORRA_1, MASMORRA_2 } from '../src/config';
 import { FALAS } from '../src/data/dialogos';
 import { carregarSala, pontoDeEntrada } from '../src/rooms/parser';
 import { existeSala, obterSala, SALA_INICIAL, todasAsSalas } from '../src/systems/RoomManager';
@@ -68,7 +68,7 @@ describe('RoomManager', () => {
       const baus = carregarSala(def).entidades.filter((e) => e.tipo === 'bau');
       expect(baus).toHaveLength(esperado.n);
       expect(def.recurso).toEqual({ tipo: 'tocha', maximo: esperado.tocha });
-      expect(def.puzzle?.ordenado).toBe(esperado.ordenado);
+      expect(def.puzzle).toMatchObject({ tipo: 'busca', ordenado: esperado.ordenado });
     },
   );
 
@@ -88,5 +88,54 @@ describe('RoomManager', () => {
       expect(def.destinos).toEqual({ V: ids[i - 1], D: ids[i + 1] });
     }
     expect(todasAsSalas().filter((s) => s.concedeItem === 'lanterna').map((s) => s.id)).toEqual(['m1_s3']);
+  });
+
+  it('valores da tabela 7.2', () => {
+    expect(MASMORRA_2.salas.map((s) => [s.n, s.energia, s.entrada])).toEqual([
+      [4, 10, 'aleatoria'],
+      [8, 28, 'aleatoria'],
+      [16, 56, 'inversoes'],
+      [8, 7, 'ordenada'],
+    ]);
+    expect(MASMORRA_2.salas[2]).toMatchObject({ minimoInversoes: 80 });
+    expect(MASMORRA_2.salas.filter((s) => s.exigeProva).map((s) => s.id)).toEqual(['m2_s4']);
+  });
+
+  it.each(MASMORRA_2.salas.map((s) => [s.id, s] as const))(
+    'sala %s segue a tabela 7.2 (n pilares, energia, prova)',
+    (id, esperado) => {
+      const def = obterSala(id);
+      const entidades = carregarSala(def).entidades;
+      expect(entidades.filter((e) => e.tipo === 'pilar')).toHaveLength(esperado.n);
+      expect(entidades.filter((e) => e.tipo === 'balanca')).toHaveLength(1);
+      expect(def.recurso).toEqual({ tipo: 'energia', maximo: esperado.energia });
+      expect(def.puzzle).toMatchObject({ tipo: 'ordenacao', exigeProva: esperado.exigeProva });
+    },
+  );
+
+  it('o Altar da Fusão só aparece depois da Espada (2.3 e 2.4)', () => {
+    const comFusao = MASMORRA_2.salas
+      .map((s) => s.id)
+      .filter((id) => carregarSala(obterSala(id)).entidades.some((e) => e.tipo === 'fusao'));
+    expect(comFusao).toEqual(['m2_s3', 'm2_s4']);
+  });
+
+  it('as salas da masmorra 2 estão encadeadas e só a 2.2 dá a Espada', () => {
+    const ids = ['vila', 'm2_s1', 'm2_s2', 'm2_s3', 'm2_s4', 'vila'];
+    for (let i = 1; i < ids.length - 1; i++) {
+      expect(obterSala(ids[i]).destinos).toEqual({ V: ids[i - 1], D: ids[i + 1] });
+    }
+    expect(todasAsSalas().filter((s) => s.concedeItem === 'espada').map((s) => s.id)).toEqual(['m2_s2']);
+  });
+
+  it('a porta da vila para a masmorra 2 fica selada até vencer a 1.4, e cada porta tem selo de conclusão', () => {
+    const vila = obterSala('vila');
+    const porta2 = carregarSala(vila).entidades.find((e) => e.tipo === 'porta' && e.destino === 'm2_s1');
+    expect(porta2).toBeDefined();
+    expect(vila.trancas).toEqual({ [porta2!.simbolo]: 'm1_s4' });
+    expect(vila.selos).toEqual({ '1': 'm1_s4', '2': 'm2_s4' });
+    for (const salaId of [...Object.values(vila.trancas!), ...Object.values(vila.selos!)]) {
+      expect(existeSala(salaId)).toBe(true);
+    }
   });
 });

@@ -28,6 +28,9 @@ const COR = {
   engrenagem: 0x4f86c6,
   cristal: 0x7df9ff,
   cristalBrilho: 0xffffff,
+  altar: 0x5e548e,
+  altarTopo: 0x9f86c0,
+  fusao: 0xe76f51,
 } as const;
 
 const T = TILE.tamanho;
@@ -96,6 +99,18 @@ const DESENHOS: Record<ChaveTextura, Desenho> = {
     g.fillStyle(COR.pedraSombra).fillRect(3, 1, 10, 15);
     g.fillStyle(COR.pedra).fillRect(4, 1, 7, 15);
     g.fillStyle(COR.pedraSombra).fillRect(2, 0, 12, 2).fillRect(2, 14, 12, 2);
+  },
+  [TEXTURAS.balanca]: (g) => {
+    g.fillStyle(COR.altar).fillRect(3, 9, 10, 7);
+    g.fillStyle(COR.altarTopo).fillRect(2, 8, 12, 2);
+    g.fillStyle(COR.ouro).fillRect(7, 2, 2, 7).fillRect(2, 3, 12, 1);
+    g.fillStyle(COR.ouro).fillTriangle(1, 7, 5, 7, 3, 4).fillTriangle(11, 7, 15, 7, 13, 4);
+  },
+  [TEXTURAS.altarFusao]: (g) => {
+    g.fillStyle(COR.altar).fillRect(3, 9, 10, 7);
+    g.fillStyle(COR.altarTopo).fillRect(2, 8, 12, 2);
+    g.fillStyle(COR.fusao).fillTriangle(2, 2, 2, 7, 7, 5).fillTriangle(14, 2, 14, 7, 9, 5);
+    g.fillStyle(COR.ouro).fillRect(7, 4, 2, 3);
   },
   [TEXTURAS.engrenagem]: (g) => {
     g.fillStyle(COR.engrenagem).fillCircle(8, 8, 6);

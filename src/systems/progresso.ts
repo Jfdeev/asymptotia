@@ -3,7 +3,7 @@
  * O SaveSystem só persiste; quem decide o que muda é este módulo.
  */
 
-export type Item = 'grimorio' | 'lanterna';
+export type Item = 'grimorio' | 'lanterna' | 'espada';
 
 /** Entradas do "Bestiário das Complexidades", na ordem de crescimento. */
 export const ORDEM_BESTIARIO = [

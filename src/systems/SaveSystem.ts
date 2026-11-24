@@ -14,7 +14,7 @@ export interface Armazenamento {
  */
 export const VERSAO_SAVE = 2;
 
-const ITENS: readonly Item[] = ['grimorio', 'lanterna'];
+const ITENS: readonly Item[] = ['grimorio', 'lanterna', 'espada'];
 
 /**
  * Único ponto do jogo que acessa o localStorage.

@@ -8,6 +8,7 @@ export const CENAS = {
   pausa: 'PauseScene',
   controles: 'ControlsScene',
   grimorio: 'GrimorioScene',
+  pilares: 'PuzzleOverlayPilares',
 } as const;
 
 /**
