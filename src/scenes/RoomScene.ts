@@ -305,7 +305,8 @@ export class RoomScene extends Phaser.Scene {
       // Mantém o prompt inteiro dentro do mapa (portas na borda cortariam o texto).
       const metade = this.prompt.width / 2;
       const x = limitar(mostrado.imagem.x, metade, this.larguraMapa - metade);
-      this.prompt.setPosition(x, mostrado.imagem.y - INTERACAO.alturaPrompt);
+      const altura = mostrado.entidade.tipo === 'pilar' ? INTERACAO.alturaPromptPilar : INTERACAO.alturaPrompt;
+      this.prompt.setPosition(x, mostrado.imagem.y - altura);
     }
     return { alvo, pilar };
   }

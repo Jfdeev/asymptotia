@@ -13,7 +13,8 @@ export const CORES_UI = {
   veu: 0x000000,
 } as const;
 
-const ALFA_PAINEL = 0.92;
+// Opaco: com transparência a sala aparecia por trás dos overlays e confundia a leitura.
+const ALFA_PAINEL = 1;
 const ALFA_VEU = 0.6;
 const ESPESSURA_BORDA = 2;
 

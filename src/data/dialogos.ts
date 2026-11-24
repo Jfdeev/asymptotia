@@ -22,7 +22,7 @@ export const FALAS = {
       'Leve este Grimório. Ele vai registrar cada estratégia que você usar. Abra-o com G.',
       'Lembre-se: cada sala tem um recurso limitado. Se ele acabar, sua estratégia não escala.',
       'A porta a leste leva à Cripta dos Baús. Comece por lá.',
-      'Depois dela, a porta ao sul leva ao Templo dos Pilares.',
+      'Depois dela, a segunda porta a leste leva ao Templo dos Pilares.',
     ],
   },
   placa_movimento: {

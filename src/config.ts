@@ -28,6 +28,8 @@ export const INTERACAO = {
   raio: 22,
   /** Altura do prompt "[E] ..." acima do objeto, em pixels de mundo. */
   alturaPrompt: 11,
+  /** Sobre pilares o prompt sobe mais, para ficar acima da letra do pilar. */
+  alturaPromptPilar: 16,
   /** Fonte do prompt em pixels de mundo; renderizada na resolução da escala para ficar nítida. */
   fontePrompt: 6,
 } as const;
