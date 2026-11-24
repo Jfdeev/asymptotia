@@ -169,12 +169,12 @@ export class RoomScene extends Phaser.Scene {
       this.heroi.setFlipX(v.x < 0);
     }
 
-    const alvo = this.atualizarPrompt();
+    const { alvo, pilar } = this.atualizarPrompt();
 
     if (alvo && (JustDown(t.e) || JustDown(t.espaco))) {
       this.interagir(alvo);
-    } else if (alvo?.entidade.tipo === 'pilar' && JustDown(t.j)) {
-      this.ordenacao?.dividir(alvo.imagem);
+    } else if (pilar && JustDown(t.j)) {
+      this.ordenacao?.dividir(pilar.imagem);
     } else if (JustDown(t.r)) {
       this.reiniciar();
     } else if (JustDown(t.g)) {
@@ -290,26 +290,45 @@ export class RoomScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.POST_UPDATE, () => this.abrirDialogo(FALAS[falaEntrada]));
   }
 
-  /** Mostra "[E] ..." sobre o objeto interativo mais próximo e o retorna. */
-  private atualizarPrompt(): ObjetoInterativo | null {
-    // Pilares só reagem à Espada Divisora (J); sem ela, não há o que fazer com eles.
-    const espada = this.ordenacao !== null && possui(progressoAtual.valor, 'espada');
-    const candidatos = this.objetos.filter((o) => !o.aberto && (o.entidade.tipo !== 'pilar' || espada));
+  /**
+   * Acha o alvo do E (objeto mais próximo, sem contar pilares) e o do J (pilar mais próximo,
+   * só com a Espada numa sala com Altar da Fusão). O prompt mostra o do E; sem ele, o do J.
+   * Pilares ficam fora do E porque, no corredor, pilar e altar ficam à mesma distância do herói.
+   */
+  private atualizarPrompt(): { alvo: ObjetoInterativo | null; pilar: ObjetoInterativo | null } {
+    const alvo = this.maisProximo(this.objetos.filter((o) => !o.aberto && o.entidade.tipo !== 'pilar'));
+    const pilar = this.espadaAtiva() ? this.maisProximo(this.objetosDoTipo('pilar')) : null;
+    const mostrado = alvo ?? pilar;
+    this.prompt.setVisible(mostrado !== null);
+    if (mostrado) {
+      this.prompt.setText(TEXTOS.prompts[mostrado.entidade.tipo]);
+      // Mantém o prompt inteiro dentro do mapa (portas na borda cortariam o texto).
+      const metade = this.prompt.width / 2;
+      const x = limitar(mostrado.imagem.x, metade, this.larguraMapa - metade);
+      this.prompt.setPosition(x, mostrado.imagem.y - INTERACAO.alturaPrompt);
+    }
+    return { alvo, pilar };
+  }
+
+  private maisProximo(candidatos: readonly ObjetoInterativo[]): ObjetoInterativo | null {
     const indice = indiceMaisProximo(
       { x: this.heroi.x, y: this.heroi.y },
       candidatos.map((o) => ({ x: o.imagem.x, y: o.imagem.y })),
       INTERACAO.raio,
     );
-    const alvo = indice === null ? null : candidatos[indice];
-    this.prompt.setVisible(alvo !== null);
-    if (alvo) {
-      this.prompt.setText(TEXTOS.prompts[alvo.entidade.tipo]);
-      // Mantém o prompt inteiro dentro do mapa (portas na borda cortariam o texto).
-      const metade = this.prompt.width / 2;
-      const x = limitar(alvo.imagem.x, metade, this.larguraMapa - metade);
-      this.prompt.setPosition(x, alvo.imagem.y - INTERACAO.alturaPrompt);
-    }
-    return alvo;
+    return indice === null ? null : candidatos[indice];
+  }
+
+  /**
+   * A Espada só divide onde dá para fundir de volta: com o Altar da Fusão na sala.
+   * Sem ele (2.1/2.2 rejogadas), trocas entre segmentos ficariam bloqueadas para sempre.
+   */
+  private espadaAtiva(): boolean {
+    return (
+      this.ordenacao !== null &&
+      possui(progressoAtual.valor, 'espada') &&
+      this.objetosDoTipo('fusao').length > 0
+    );
   }
 
   private interagir(alvo: ObjetoInterativo): void {

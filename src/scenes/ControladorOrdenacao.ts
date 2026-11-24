@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { CAMADAS, PILARES_VISUAL, TILE } from '../config';
 import { type Fala, FALAS, letraDoPilar } from '../data/dialogos';
-import { Fileira } from '../logic/ordenacao';
+import { desfechoAoConfirmar, Fileira } from '../logic/ordenacao';
 import type { PuzzleOrdenacao } from '../rooms/tipos';
 import { falaFalhaEnergia, falaFalhaOrdem } from '../systems/relatorios';
 import type { ResourceMeter } from '../systems/ResourceMeter';
@@ -79,20 +79,21 @@ export class ControladorOrdenacao {
         this.eventos.aoFalhar(falaFalhaEnergia(f, this.puzzle.exigeProva));
         return;
       case 'confirmar': {
-        if (this.puzzle.exigeProva && !f.provouOrdem()) {
-          if (this.energia.vazio) {
-            this.eventos.aoFalhar(falaFalhaEnergia(f, true));
-          } else {
+        const d = desfechoAoConfirmar(f, this.puzzle.exigeProva, this.energia.vazio);
+        switch (d.tipo) {
+          case 'avisoSemProva':
             this.eventos.aoAvisar(FALAS.ordenacao_sem_prova);
-          }
-          return;
-        }
-        const resultado = f.confirmar();
-        this.revelarPesos();
-        if (resultado.ordenado) {
-          this.eventos.aoConcluir(f.comparacoes);
-        } else {
-          this.eventos.aoFalhar(falaFalhaOrdem(f, resultado.indice));
+            return;
+          case 'falhaSemProva':
+            this.eventos.aoFalhar(falaFalhaEnergia(f, true));
+            return;
+          case 'falhaOrdem':
+            this.revelarPesos();
+            this.eventos.aoFalhar(falaFalhaOrdem(f, d.indice));
+            return;
+          case 'concluir':
+            this.revelarPesos();
+            this.eventos.aoConcluir(f.comparacoes);
         }
       }
     }

@@ -284,6 +284,35 @@ function chave(leve: Pilar, pesado: Pilar): string {
 }
 
 // ---------------------------------------------------------------------------
+// Regras de encerramento da sala
+// ---------------------------------------------------------------------------
+
+/**
+ * O que acontece quando o jogador confirma a ordenação.
+ * Energia zerada NÃO é falha por si só: na 2.2 e na 2.4 a solução esperada gasta tudo.
+ * - Sala Serena sem a prova completa: aviso se ainda há energia; falha se não há como completá-la.
+ * - Senão os pesos são revelados: conclui se estão em ordem; falha apontando o primeiro par errado.
+ */
+export type DesfechoConfirmacao =
+  | { readonly tipo: 'concluir' }
+  | { readonly tipo: 'falhaOrdem'; readonly indice: number }
+  | { readonly tipo: 'falhaSemProva' }
+  | { readonly tipo: 'avisoSemProva' };
+
+export function desfechoAoConfirmar(f: Fileira, exigeProva: boolean, energiaVazia: boolean): DesfechoConfirmacao {
+  if (exigeProva && !f.provouOrdem()) {
+    return energiaVazia ? { tipo: 'falhaSemProva' } : { tipo: 'avisoSemProva' };
+  }
+  const resultado = f.confirmar();
+  return resultado.ordenado ? { tipo: 'concluir' } : { tipo: 'falhaOrdem', indice: resultado.indice };
+}
+
+/** Sala Serena sem energia e sem a prova completa: não há mais como confirmar, a sala falha já. */
+export function provaImpossivel(f: Fileira, exigeProva: boolean, energiaVazia: boolean): boolean {
+  return exigeProva && energiaVazia && !f.provouOrdem();
+}
+
+// ---------------------------------------------------------------------------
 // Estratégias executadas no próprio modelo (provam a calibragem das salas)
 // ---------------------------------------------------------------------------
 

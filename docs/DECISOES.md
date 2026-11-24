@@ -51,3 +51,6 @@ Registro das escolhas feitas onde a spec estava ambígua ou onde o ambiente exig
 | 33 | A entrada da 2.3 é gerada por amostragem por rejeição com seed (≥ 80 inversões); 2.1 e 2.2 nunca começam já ordenadas. | Simples e reproduzível; os testes conferem as entradas reais das salas. |
 | 34 | A porta 2 da vila fica selada até a 1.4 ser vencida; cada porta mostra um selo ★ quando sua masmorra é concluída. Os requisitos ficam em `trancas` e `selos` na definição da sala. | Seção 6 da spec ("entradas trancadas em sequência" e "selo visual"). |
 | 35 | Os efeitos de falha e porta foram para `SALA_VISUAL` no `config.ts`; o RoomScene escolhe o controlador (`ControladorBusca` ou `ControladorOrdenacao`) pelo tipo do puzzle. | As duas masmorras compartilham escurecimento, diálogo de falha e Relatório. |
+| 36 | Pilares **não** são alvo do E. O J procura sozinho o pilar mais próximo, e só funciona com a Espada numa sala que tem Altar da Fusão. | No corredor, pilar e altar ficam à mesma distância do herói, e o empate tirava o E dos altares. Sem o Altar da Fusão (2.1 e 2.2 rejogadas), dividir deixaria a fileira travada. |
+| 37 | As regras de confirmação ficam em `desfechoAoConfirmar` e `provaImpossivel` (`logic/ordenacao.ts`), com testes; as cenas só ligam o resultado às falas. | Seção 4 da spec: toda regra de puzzle vive em `src/logic/`. |
+

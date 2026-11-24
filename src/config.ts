@@ -99,7 +99,8 @@ export const SALA_VISUAL = {
   /** Piscada da porta de saída ao destrancar. */
   duracaoPorta: 300,
   /** Selo de masmorra concluída sobre a porta da vila. */
-  alturaSelo: 12,
+  /** Acima do prompt "[E] Entrar" (11 px), para não se sobreporem. */
+  alturaSelo: 22,
   fonteSelo: 8,
 } as const;
 
@@ -127,6 +128,8 @@ export const PILARES_VISUAL = {
     alturaPlataforma: 6,
     linhasFusaoY: [150, 230, 310],
     larguraRotuloFusao: 120,
+    /** Comparações mais recentes mostradas no histórico (as antigas saem para não invadir a ajuda). */
+    historicoVisivel: 14,
     corPilar: 0x9a9a9a,
     corPilarMarcado: 0xf4c430,
     corPlataforma: 0xe76f51,

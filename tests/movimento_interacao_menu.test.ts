@@ -43,6 +43,14 @@ describe('indiceMaisProximo', () => {
     expect(indiceMaisProximo(origem, [{ x: 6, y: 8 }], 10)).toBe(0);
   });
 
+  it('no corredor do Templo, pilar (acima) e altar (abaixo) empatam: vence o primeiro da lista', () => {
+    // Herói no corredor (y = 56); pilar na linha 2 (y = 40) e altar na linha 4 (y = 72).
+    // Por isso a sala tira os pilares dos alvos do E e procura o pilar do J à parte.
+    const heroi = { x: 40, y: 56 };
+    expect(indiceMaisProximo(heroi, [{ x: 40, y: 40 }, { x: 40, y: 72 }], 22)).toBe(0);
+    expect(indiceMaisProximo(heroi, [{ x: 40, y: 72 }], 22)).toBe(0);
+  });
+
   it('escolhe o mais próximo', () => {
     expect(indiceMaisProximo(origem, [{ x: 9, y: 0 }, { x: 0, y: 3 }, { x: 5, y: 5 }], 10)).toBe(1);
   });

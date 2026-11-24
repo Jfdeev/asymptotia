@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { HUD, PILARES_VISUAL } from '../config';
 import { letraDoPilar, TEXTOS } from '../data/dialogos';
-import type { Fileira, Pilar } from '../logic/ordenacao';
+import { type Fileira, type Pilar, provaImpossivel } from '../logic/ordenacao';
 import type { ResourceMeter } from '../systems/ResourceMeter';
 import { layoutFileira } from '../ui/layoutPilares';
 import { CORES_UI, criarPainel, criarTexto, criarVeu } from '../ui/widgets';
@@ -166,7 +166,7 @@ export class PuzzleOverlayPilares extends Phaser.Scene {
   /** Sala Serena: sem energia e sem a prova completa, não há mais como confirmar. */
   private semSaidaNaProva(): boolean {
     const { exigeProva, energia, fileira } = this.dados;
-    if (exigeProva && energia.vazio && !fileira.provouOrdem()) {
+    if (provaImpossivel(fileira, exigeProva, energia.vazio)) {
       this.encerrar('semEnergia');
       return true;
     }
@@ -208,7 +208,7 @@ export class PuzzleOverlayPilares extends Phaser.Scene {
     }
 
     this.texto(x0, yTexto, this.mensagem, HUD.fonte.media);
-    this.texto(x0, yTexto + HUD.fonte.media * 2, `${T.historico}: ${this.historico.join('  ·  ')}`, HUD.fonte.pequena, CORES_UI.apagado)
+    this.texto(x0, yTexto + HUD.fonte.media * 2, `${T.historico}: ${this.historico.slice(-V.historicoVisivel).join('  ·  ')}`, HUD.fonte.pequena, CORES_UI.apagado)
       .setWordWrapWidth(largura);
 
     const ajuda = modo === 'balanca' ? T.ajudaBalanca : fusao ? T.ajudaFusao : T.ajudaEscolhaFusao;

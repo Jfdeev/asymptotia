@@ -4,6 +4,7 @@ import { mulberry32 } from '../src/logic/aleatorio';
 import {
   contarInversoes,
   crescente,
+  desfechoAoConfirmar,
   Fileira,
   fundirSegmento,
   limiteFusao,
@@ -15,6 +16,7 @@ import {
   piorCasoMergeSort,
   piorCasoQuadratico,
   primeiroParForaDeOrdem,
+  provaImpossivel,
   tetoLog2,
 } from '../src/logic/ordenacao';
 import { pesosIniciais } from '../src/rooms/masmorra2';
@@ -241,5 +243,39 @@ describe('aceite do M2 (estratégias rodando no modelo do jogo)', () => {
       expect(f.comparacoes).toBeLessThanOrEqual(49);
       expect(f.confirmar()).toEqual({ ordenado: true });
     }
+  });
+});
+
+describe('regras de encerramento (energia zerada não é falha por si só)', () => {
+  const provada = () => {
+    const f = new Fileira([1, 2, 3]);
+    passadaUnica(f);
+    return f;
+  };
+
+  it('sala comum: conclui se está em ordem, mesmo sem energia', () => {
+    expect(desfechoAoConfirmar(new Fileira([1, 2, 3]), false, true)).toEqual({ tipo: 'concluir' });
+  });
+
+  it('sala comum: fora de ordem falha apontando o primeiro par', () => {
+    expect(desfechoAoConfirmar(new Fileira([2, 1, 3]), false, false)).toEqual({ tipo: 'falhaOrdem', indice: 0 });
+  });
+
+  it('Sala Serena sem prova: aviso com energia, falha sem energia', () => {
+    const f = new Fileira([1, 2, 3]);
+    expect(desfechoAoConfirmar(f, true, false)).toEqual({ tipo: 'avisoSemProva' });
+    expect(desfechoAoConfirmar(f, true, true)).toEqual({ tipo: 'falhaSemProva' });
+  });
+
+  it('Sala Serena com prova: conclui mesmo com a energia zerada', () => {
+    expect(desfechoAoConfirmar(provada(), true, true)).toEqual({ tipo: 'concluir' });
+  });
+
+  it('prova impossível só na Sala Serena, sem energia e sem prova', () => {
+    const semProva = new Fileira([1, 2, 3]);
+    expect(provaImpossivel(semProva, true, true)).toBe(true);
+    expect(provaImpossivel(semProva, true, false)).toBe(false);
+    expect(provaImpossivel(semProva, false, true)).toBe(false);
+    expect(provaImpossivel(provada(), true, true)).toBe(false);
   });
 });
