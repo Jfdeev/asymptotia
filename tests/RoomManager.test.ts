@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MASMORRA_1, MASMORRA_2 } from '../src/config';
+import { MASMORRA_1, MASMORRA_2, MASMORRA_3 } from '../src/config';
 import { FALAS } from '../src/data/dialogos';
 import { carregarSala, pontoDeEntrada } from '../src/rooms/parser';
 import { existeSala, obterSala, SALA_INICIAL, todasAsSalas } from '../src/systems/RoomManager';
@@ -132,10 +132,28 @@ describe('RoomManager', () => {
     const vila = obterSala('vila');
     const porta2 = carregarSala(vila).entidades.find((e) => e.tipo === 'porta' && e.destino === 'm2_s1');
     expect(porta2).toBeDefined();
-    expect(vila.trancas).toEqual({ [porta2!.simbolo]: 'm1_s4' });
-    expect(vila.selos).toEqual({ '1': 'm1_s4', '2': 'm2_s4' });
+    expect(vila.trancas).toEqual({ [porta2!.simbolo]: 'm1_s4', '3': 'm2_s4' });
+    expect(vila.selos).toEqual({ '1': 'm1_s4', '2': 'm2_s4', '3': 'm3_s6' });
     for (const salaId of [...Object.values(vila.trancas!), ...Object.values(vila.selos!)]) {
       expect(existeSala(salaId)).toBe(true);
     }
+  });
+
+  it('as salas da masmorra 3 estão encadeadas, a 3.6 dá a Engrenagem Mestra e a 3.6 tem 3 tentativas', () => {
+    const ids = ['vila', ...MASMORRA_3.salas.map((s) => s.id), 'vila'];
+    for (let i = 1; i < ids.length - 1; i++) {
+      expect(obterSala(ids[i]).destinos).toEqual({ V: ids[i - 1], D: ids[i + 1] });
+    }
+    expect(todasAsSalas().filter((s) => s.concedeItem === 'engrenagemMestra').map((s) => s.id)).toEqual(['m3_s6']);
+    expect(obterSala('m3_s6').recurso).toEqual({ tipo: 'tentativas', maximo: 3 });
+    expect(MASMORRA_3.salas.slice(0, 5).every((s) => obterSala(s.id).recurso === undefined)).toBe(true);
+  });
+
+  it('a porta 3 da vila leva à masmorra 3 e as portas a leste ficam separadas por 2+ linhas', () => {
+    const portas = carregarSala(obterSala('vila'))
+      .entidades.filter((e) => e.tipo === 'porta')
+      .sort((a, b) => a.lin - b.lin);
+    expect(portas.map((p) => p.destino)).toEqual(['m1_s1', 'm2_s1', 'm3_s1']);
+    for (let i = 1; i < portas.length; i++) expect(portas[i].lin - portas[i - 1].lin).toBeGreaterThanOrEqual(3);
   });
 });

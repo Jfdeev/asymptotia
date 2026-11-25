@@ -26,6 +26,10 @@ const COR = {
   pedra: 0x9a9a9a,
   pedraSombra: 0x6e6e6e,
   engrenagem: 0x4f86c6,
+  engrenagemVerde: 0x52b788,
+  engrenagemCinza: 0xadb5bd,
+  bronze: 0xb08d57,
+  bronzeEscuro: 0x7a5c33,
   cristal: 0x7df9ff,
   cristalBrilho: 0xffffff,
   altar: 0x5e548e,
@@ -112,16 +116,46 @@ const DESENHOS: Record<ChaveTextura, Desenho> = {
     g.fillStyle(COR.fusao).fillTriangle(2, 2, 2, 7, 7, 5).fillTriangle(14, 2, 14, 7, 9, 5);
     g.fillStyle(COR.ouro).fillRect(7, 4, 2, 3);
   },
-  [TEXTURAS.engrenagem]: (g) => {
-    g.fillStyle(COR.engrenagem).fillCircle(8, 8, 6);
-    g.fillRect(7, 0, 2, 16).fillRect(0, 7, 16, 2);
-    g.fillStyle(COR.vazio).fillCircle(8, 8, 2);
+  [TEXTURAS.engrenagemLinear]: engrenagem(COR.engrenagem),
+  [TEXTURAS.engrenagemDobradora]: engrenagem(COR.engrenagemVerde),
+  [TEXTURAS.engrenagemConstante]: engrenagem(COR.engrenagemCinza),
+  [TEXTURAS.encaixe]: (g) => {
+    g.lineStyle(1, COR.bronze).strokeRect(1.5, 1.5, 13, 13);
+    g.fillStyle(COR.bronzeEscuro).fillCircle(8, 8, 2);
+  },
+  [TEXTURAS.encaixeTravado]: (g) => {
+    g.lineStyle(1, COR.pedra).strokeRect(1.5, 1.5, 13, 13);
+    g.fillStyle(COR.pedra).fillRect(1, 5, 14, 2).fillRect(1, 9, 14, 2);
+  },
+  [TEXTURAS.pedestal]: (g) => {
+    g.fillStyle(COR.pedraSombra).fillRect(3, 10, 10, 6);
+    g.fillStyle(COR.pedra).fillRect(2, 9, 12, 2);
+  },
+  [TEXTURAS.alavanca]: (g) => {
+    g.fillStyle(COR.ferro).fillRect(3, 12, 10, 4);
+    g.fillStyle(COR.bronze).fillRect(7, 3, 2, 10);
+    g.fillStyle(COR.porta).fillCircle(8, 3, 2.5);
+  },
+  [TEXTURAS.mostrador]: (g) => {
+    g.fillStyle(COR.bronzeEscuro).fillCircle(8, 8, 7);
+    g.fillStyle(COR.barba).fillCircle(8, 8, 5.5);
+    g.fillStyle(COR.vazio).fillRect(7.5, 3, 1, 5).fillRect(8, 7.5, 4, 1);
   },
   [TEXTURAS.cristal]: (g) => {
     g.fillStyle(COR.cristal).fillTriangle(8, 0, 2, 8, 14, 8).fillTriangle(2, 8, 14, 8, 8, 16);
     g.fillStyle(COR.cristalBrilho).fillRect(6, 4, 2, 2);
   },
 };
+
+/** Engrenagem de 8 dentes numa cor (o tipo do laço é a cor). */
+function engrenagem(cor: number): Desenho {
+  return (g) => {
+    g.fillStyle(cor).fillCircle(8, 8, 5.5);
+    g.fillRect(7, 1, 2, 14).fillRect(1, 7, 14, 2);
+    g.fillRect(3, 3, 2, 2).fillRect(11, 3, 2, 2).fillRect(3, 11, 2, 2).fillRect(11, 11, 2, 2);
+    g.fillStyle(COR.vazio).fillCircle(8, 8, 2);
+  };
+}
 
 /** Gera todas as texturas placeholder e segue para o título. */
 export class BootScene extends Phaser.Scene {

@@ -19,7 +19,14 @@ export const TEXTURAS = {
   pilar: 'pilar',
   balanca: 'balanca',
   altarFusao: 'altar_fusao',
-  engrenagem: 'engrenagem',
+  engrenagemLinear: 'engrenagem_linear',
+  engrenagemDobradora: 'engrenagem_dobradora',
+  engrenagemConstante: 'engrenagem_constante',
+  encaixe: 'encaixe',
+  encaixeTravado: 'encaixe_travado',
+  pedestal: 'pedestal',
+  alavanca: 'alavanca',
+  mostrador: 'mostrador',
   cristal: 'cristal',
 } as const;
 

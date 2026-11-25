@@ -23,6 +23,20 @@ export function marcasEixo(max: number, quantidade: number): number[] {
   return marcas;
 }
 
+const SUFIXOS = [
+  { base: 1e9, sufixo: 'bi' },
+  { base: 1e6, sufixo: 'mi' },
+  { base: 1e3, sufixo: 'mil' },
+] as const;
+
+/** Rótulo curto para o eixo: 950, 1 mil, 10 mil, 1 mi, 2,5 bi. */
+export function rotuloCompacto(v: number): string {
+  const faixa = SUFIXOS.find((s) => Math.abs(v) >= s.base);
+  if (!faixa) return String(v);
+  const valor = Math.round((v / faixa.base) * 10) / 10;
+  return `${String(valor).replace('.', ',')} ${faixa.sufixo}`;
+}
+
 /** Marcas do eixo logarítmico: 1, 10, 100, ... até max. */
 export function potenciasDe10(max: number): number[] {
   const marcas: number[] = [];

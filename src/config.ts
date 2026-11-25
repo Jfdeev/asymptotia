@@ -84,6 +84,81 @@ export const MASMORRA_2 = {
   requisito: 'm1_s4',
 } as const;
 
+/**
+ * Masmorra 3 — Engrenagens do Relojoeiro (análise de laços). Tabela da seção 7.3 da spec.
+ * Exigências são classes (a, b) = n^a · (log n)^b. Pedestais = engrenagens disponíveis na sala.
+ */
+export const MASMORRA_3 = {
+  /** "repeat 3": voltas da engrenagem Constante. */
+  voltasConstante: 3,
+  /** Entradas mostradas pela alavanca de teste e no Relatório. */
+  nsDeTeste: [8, 64, 1024],
+  /** Mecanismo: colunas (em sequência → soma) × níveis (aninhados → produto). */
+  grade: { colunas: 2, niveis: 3 },
+  salas: [
+    { id: 'm3_s1', tipo: 'montagem', exige: { a: 1, b: 0 }, pedestais: ['linear', 'constante', 'constante'] },
+    { id: 'm3_s2', tipo: 'montagem', exige: { a: 2, b: 0 }, pedestais: ['linear', 'linear', 'constante'] },
+    {
+      id: 'm3_s3',
+      tipo: 'montagem',
+      exige: { a: 1, b: 1 },
+      pedestais: ['linear', 'linear', 'dobradora', 'constante'],
+    },
+    {
+      id: 'm3_s4',
+      tipo: 'montagem',
+      exige: { a: 0, b: 1 },
+      maxEngrenagens: 2,
+      pedestais: ['linear', 'dobradora', 'dobradora', 'constante', 'constante'],
+    },
+    {
+      id: 'm3_s5',
+      tipo: 'montagem',
+      exige: { a: 2, b: 0 },
+      colunasMinimas: 2,
+      /** Coluna A já travada contendo [Linear]: ensina que n² + n ainda é Θ(n²). */
+      travada: ['linear'],
+      pedestais: ['linear', 'linear', 'linear', 'constante'],
+    },
+    {
+      id: 'm3_s6',
+      tipo: 'previsao',
+      /** Relógio Selado: for i in 1..n: j=1; while j<n: j*=2. */
+      oculto: [['linear', 'dobradora']],
+      n: 16,
+      tentativas: 3,
+    },
+  ],
+  /** Masmorra 2 precisa estar concluída para a porta 3 da vila abrir. */
+  requisito: 'm2_s4',
+  /** Sala ao fim da qual o herói ganha a Engrenagem Mestra. */
+  salaDaEngrenagem: 'm3_s6',
+} as const;
+
+/** Oficina (Masmorra 3) no mundo e nos overlays da alavanca e do mostrador. */
+export const OFICINA_VISUAL = {
+  /** Engrenagem carregada: altura acima do centro do herói, em pixels de mundo. */
+  alturaCarregada: 12,
+  alavanca: {
+    tamanhoEngrenagem: 40,
+    espacoEngrenagem: 52,
+    topoMecanismo: 120,
+    xMecanismo: 120,
+    xTabela: 440,
+    topoTabela: 120,
+    linhaTabela: 34,
+    duracaoContagem: 1200,
+    duracaoGiro: 900,
+  },
+  mostrador: {
+    topoCodigo: 100,
+    yValor: 330,
+    fonteValor: 64,
+    passoPequeno: 1,
+    passoGrande: 10,
+  },
+} as const;
+
 export const BUSCA_VISUAL = {
   /** Altura do número do baú acima dele, em pixels de mundo. */
   alturaNumero: 10,
@@ -149,6 +224,8 @@ export const GRIMORIO = {
 
 export const HUD = {
   margem: 16,
+  /** Painel de pseudocódigo: canto superior direito, abaixo dos (até 3) itens. */
+  painel: { largura: 230, topo: 84, padding: 10, alfa: 0.9 },
   barra: { largura: 220, altura: 16 },
   fonte: { pequena: 14, media: 18, grande: 22, titulo: 48 },
 } as const;

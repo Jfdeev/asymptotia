@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { HUD } from '../config';
 import type { DadosGrafico } from '../systems/relatorios';
-import { type Escala, escalaLinear, escalaLog, marcasEixo, potenciasDe10 } from './escalas';
+import { type Escala, escalaLinear, escalaLog, marcasEixo, potenciasDe10, rotuloCompacto } from './escalas';
 import { CORES_UI, criarTexto } from './widgets';
 
 const ESTILO = {
-  margemEsquerda: 34,
+  /** Cabe "100 mil" na fonte pequena. */
+  margemEsquerda: 52,
   margemInferior: 26,
   folgaY: 1.1,
   marcas: 4,
@@ -67,7 +68,7 @@ export function desenharGrafico(
   const py = escY(dados.ponto.y);
   g.fillStyle(ESTILO.corPonto).fillCircle(px, py, ESTILO.raioPonto);
   g.lineStyle(1, 0xffffff).strokeCircle(px, py, ESTILO.raioPonto);
-  criarTexto(cena, px + ESTILO.raioPonto * 2, py, `${dados.ponto.rotulo} (${dados.ponto.y})`, HUD.fonte.pequena, CORES_UI.destaque).setOrigin(0, 0.5);
+  criarTexto(cena, px + ESTILO.raioPonto * 2, py, `${dados.ponto.rotulo} (${rotuloCompacto(dados.ponto.y)})`, HUD.fonte.pequena, CORES_UI.destaque).setOrigin(0, 0.5);
 
   dados.curvas.forEach((curva, i) => {
     const ly = area.base + ESTILO.margemInferior + i * ESTILO.legendaLinha + ESTILO.legendaLinha / 2;
@@ -92,13 +93,14 @@ function desenharEixos(
   const pequena = HUD.fonte.pequena;
   for (const m of marcasEixo(dados.xMax, ESTILO.marcas)) {
     g.lineBetween(escX(m), area.base, escX(m), area.base + 3);
-    criarTexto(cena, escX(m), area.base + 4, String(m), pequena, CORES_UI.apagado).setOrigin(0.5, 0);
+    criarTexto(cena, escX(m), area.base + 4, rotuloCompacto(m), pequena, CORES_UI.apagado).setOrigin(0.5, 0);
   }
   const marcasY = dados.escalaY === 'log' ? potenciasDe10(yMax) : marcasEixo(yMax, ESTILO.marcas);
   for (const m of marcasY) {
     g.lineBetween(area.esquerda - 3, escY(m), area.esquerda, escY(m));
-    criarTexto(cena, area.esquerda - 5, escY(m), String(m), pequena, CORES_UI.apagado).setOrigin(1, 0.5);
+    criarTexto(cena, area.esquerda - 5, escY(m), rotuloCompacto(m), pequena, CORES_UI.apagado).setOrigin(1, 0.5);
   }
   criarTexto(cena, area.direita, area.base - 4, dados.rotuloX, pequena, CORES_UI.apagado).setOrigin(1, 1);
-  criarTexto(cena, area.esquerda + 4, area.topo, dados.rotuloY, pequena, CORES_UI.apagado).setOrigin(0, 0);
+  // Acima da área, para não encostar no rótulo da marca mais alta do eixo y.
+  criarTexto(cena, area.esquerda + 4, area.topo - 2, dados.rotuloY, pequena, CORES_UI.apagado).setOrigin(0, 1);
 }

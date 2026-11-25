@@ -9,6 +9,8 @@ export const CENAS = {
   controles: 'ControlsScene',
   grimorio: 'GrimorioScene',
   pilares: 'PuzzleOverlayPilares',
+  alavanca: 'PuzzleOverlayAlavanca',
+  mostrador: 'PuzzleOverlayMostrador',
 } as const;
 
 /**
@@ -26,6 +28,8 @@ export interface DadosHud {
   readonly recurso?: { readonly rotulo: string; readonly atual: number; readonly maximo: number };
   /** Nomes dos itens do jogador mostrados na HUD. */
   readonly itens: readonly string[];
+  /** Painel lateral (pseudocódigo do mecanismo na Masmorra 3). */
+  readonly painel?: { readonly titulo: string; readonly linhas: readonly string[] };
 }
 
 /** Dados de entrada da RoomScene. */

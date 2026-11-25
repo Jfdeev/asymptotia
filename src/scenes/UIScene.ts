@@ -12,6 +12,8 @@ export class UIScene extends Phaser.Scene {
   private rotuloRecurso!: Phaser.GameObjects.Text;
   private barra!: Phaser.GameObjects.Graphics;
   private itens!: Phaser.GameObjects.Text;
+  private fundoPainel!: Phaser.GameObjects.Graphics;
+  private textoPainel!: Phaser.GameObjects.Text;
 
   constructor() {
     super(CENAS.ui);
@@ -23,6 +25,9 @@ export class UIScene extends Phaser.Scene {
     this.rotuloRecurso = criarTexto(this, margem, margem + fonte.media * 2, '', fonte.pequena);
     this.barra = this.add.graphics();
     this.itens = criarTexto(this, this.scale.width - margem, margem, '', fonte.pequena, CORES_UI.destaque).setOrigin(1, 0);
+    const { largura, topo, padding } = HUD.painel;
+    this.fundoPainel = this.add.graphics();
+    this.textoPainel = criarTexto(this, this.scale.width - margem - largura + padding, topo + padding, '', fonte.pequena);
     criarTexto(this, margem, this.scale.height - margem, TEXTOS.hud.dicas, fonte.pequena, CORES_UI.apagado).setOrigin(0, 1);
 
     const aoMudar = (_pai: unknown, chave: string, valor: DadosHud) => {
@@ -42,6 +47,7 @@ export class UIScene extends Phaser.Scene {
   private desenhar(dados: DadosHud): void {
     this.nomeSala.setText(dados.nomeSala);
     this.itens.setText(dados.itens.join('\n'));
+    this.desenharPainel(dados.painel);
     this.barra.clear();
     const { recurso } = dados;
     this.rotuloRecurso.setVisible(recurso !== undefined);
@@ -58,5 +64,21 @@ export class UIScene extends Phaser.Scene {
       .fillRect(x, y, (largura * recurso.atual) / recurso.maximo, altura)
       .lineStyle(1, COR_BARRA.borda)
       .strokeRect(x, y, largura, altura);
+  }
+
+  /** Painel de pseudocódigo: atualizado a cada engrenagem colocada ou retirada. */
+  private desenharPainel(painel: DadosHud['painel']): void {
+    this.fundoPainel.clear();
+    this.textoPainel.setVisible(painel !== undefined);
+    if (!painel) return;
+    const { largura, topo, padding, alfa } = HUD.painel;
+    this.textoPainel.setText([painel.titulo, '', ...painel.linhas].join('\n'));
+    const x = this.scale.width - HUD.margem - largura;
+    const altura = this.textoPainel.height + 2 * padding;
+    this.fundoPainel
+      .fillStyle(CORES_UI.painel, alfa)
+      .fillRect(x, topo, largura, altura)
+      .lineStyle(1, CORES_UI.borda)
+      .strokeRect(x, topo, largura, altura);
   }
 }

@@ -1,12 +1,24 @@
 import type { ChaveFala } from '../data/dialogos';
+import type { Exigencia, Mecanismo, TipoEngrenagem } from '../logic/lacos';
 import type { Item } from '../systems/progresso';
 
 export type TipoTile = 'parede' | 'chao';
-export type TipoEntidade = 'bau' | 'porta' | 'npc' | 'placa' | 'pilar' | 'balanca' | 'fusao';
+export type TipoEntidade =
+  | 'bau'
+  | 'porta'
+  | 'npc'
+  | 'placa'
+  | 'pilar'
+  | 'balanca'
+  | 'fusao'
+  | 'encaixe'
+  | 'pedestal'
+  | 'alavanca'
+  | 'mostrador';
 /** O que um caractere do mapa ASCII pode significar. */
 export type Simbolo = TipoTile | TipoEntidade | 'spawn';
 
-export type TipoRecurso = 'tocha' | 'energia';
+export type TipoRecurso = 'tocha' | 'energia' | 'tentativas';
 
 export interface Celula {
   readonly col: number;
@@ -26,7 +38,7 @@ export interface DefinicaoSala {
   /** Recurso limitado da sala (ausente na vila). */
   readonly recurso?: { readonly tipo: TipoRecurso; readonly maximo: number };
   /** Quebra-cabeça da sala; baús ou pilares do mapa entram no puzzle da esquerda para a direita. */
-  readonly puzzle?: PuzzleBusca | PuzzleOrdenacao;
+  readonly puzzle?: PuzzleBusca | PuzzleOrdenacao | PuzzleLacos | PuzzlePrevisao;
   /** Portas que só abrem depois que a sala indicada for concluída (caractere → id da sala). */
   readonly trancas?: Readonly<Record<string, string>>;
   /** Portas que exibem um selo quando a sala indicada (o fim da masmorra) for concluída. */
@@ -55,6 +67,27 @@ export interface PuzzleOrdenacao {
   readonly pesos: readonly number[];
   /** Sala Serena: só aceita confirmar depois de comparar cada par vizinho. */
   readonly exigeProva: boolean;
+  readonly saida: string;
+}
+
+/** Salas 3.1–3.5: montar um mecanismo cuja classe bata com a exigida. */
+export interface PuzzleLacos {
+  readonly tipo: 'lacos';
+  readonly exigencia: Exigencia;
+  readonly colunas: number;
+  readonly niveis: number;
+  /** Engrenagens nos pedestais, da esquerda para a direita. */
+  readonly estoque: readonly TipoEngrenagem[];
+  /** Coluna A já montada e travada (sala 3.5). */
+  readonly travada?: readonly TipoEngrenagem[];
+  readonly saida: string;
+}
+
+/** Sala 3.6 (Relógio Selado): prever as voltas de um mecanismo oculto, vendo só o pseudocódigo. */
+export interface PuzzlePrevisao {
+  readonly tipo: 'previsao';
+  readonly oculto: Mecanismo;
+  readonly n: number;
   readonly saida: string;
 }
 

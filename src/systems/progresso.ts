@@ -3,7 +3,7 @@
  * O SaveSystem só persiste; quem decide o que muda é este módulo.
  */
 
-export type Item = 'grimorio' | 'lanterna' | 'espada';
+export type Item = 'grimorio' | 'lanterna' | 'espada' | 'engrenagemMestra';
 
 /** Entradas do "Bestiário das Complexidades", na ordem de crescimento. */
 export const ORDEM_BESTIARIO = [
@@ -17,6 +17,20 @@ export const ORDEM_BESTIARIO = [
 ] as const;
 
 export type ClasseBestiario = (typeof ORDEM_BESTIARIO)[number];
+
+/** Classes (a, b) com página no Bestiário; as demais (ex.: n³, log² n) não têm entrada. */
+const PAGINAS_POLINOMIAIS: readonly { readonly a: number; readonly b: number; readonly pagina: ClasseBestiario }[] = [
+  { a: 0, b: 0, pagina: 'constante' },
+  { a: 0, b: 1, pagina: 'logaritmica' },
+  { a: 1, b: 0, pagina: 'linear' },
+  { a: 1, b: 1, pagina: 'nlogn' },
+  { a: 2, b: 0, pagina: 'quadratica' },
+];
+
+/** Página do Bestiário de uma classe n^a·(log n)^b, ou null se ela não tem página. */
+export function paginaDoBestiario(classe: { readonly a: number; readonly b: number }): ClasseBestiario | null {
+  return PAGINAS_POLINOMIAIS.find((p) => p.a === classe.a && p.b === classe.b)?.pagina ?? null;
+}
 
 export interface Progresso {
   readonly salaAtual: string;

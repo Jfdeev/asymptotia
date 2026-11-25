@@ -21,8 +21,8 @@ export const FALAS = {
       'O poder dele dobra a cada passo. Nenhum exército que cresce devagar consegue alcançá-lo.',
       'Leve este Grimório. Ele vai registrar cada estratégia que você usar. Abra-o com G.',
       'Lembre-se: cada sala tem um recurso limitado. Se ele acabar, sua estratégia não escala.',
-      'A porta a leste leva à Cripta dos Baús. Comece por lá.',
-      'Depois dela, a segunda porta a leste leva ao Templo dos Pilares.',
+      'As portas a leste levam às masmorras, de cima para baixo, e abrem uma depois da outra.',
+      'A primeira leva à Cripta dos Baús. Comece por lá.',
     ],
   },
   placa_movimento: {
@@ -177,6 +177,83 @@ export const FALAS = {
       'Dividir até sobrar 1 pilar e depois fundir: isso é o Merge Sort.',
     ],
   },
+  encaixe_travado: {
+    falante: NARRADOR,
+    linhas: ['Esta coluna está travada. As engrenagens dela não saem do lugar.'],
+  },
+  porta_trancada_mecanismo: {
+    falante: NARRADOR,
+    linhas: ['A porta está presa ao mecanismo. Monte as engrenagens e puxe a alavanca de teste.'],
+  },
+  m3_s1_entrada: {
+    falante: SABIO,
+    linhas: [
+      'As Engrenagens do Relojoeiro. Cada engrenagem é um laço de código.',
+      'Azul é um laço linear: for i in 1..n, n voltas. Cinza repete 3 vezes. Verde dobra o contador: ⌈log₂ n⌉ voltas.',
+      'Pegue uma engrenagem com E e coloque num encaixe. Empilhar na mesma coluna é aninhar laços; colunas diferentes rodam uma depois da outra.',
+      'O painel à direita mostra o código que você montou. Puxe a alavanca para testar. Esta porta pede Θ(n).',
+    ],
+  },
+  m3_s2_entrada: {
+    falante: SABIO,
+    linhas: ['Esta porta pede Θ(n²). Lembre: laços em sequência somam; laços aninhados multiplicam.'],
+  },
+  m3_s3_entrada: {
+    falante: SABIO,
+    linhas: ['Agora a engrenagem verde aparece. Esta porta pede Θ(n log n).'],
+  },
+  m3_s4_entrada: {
+    falante: SABIO,
+    linhas: ['Θ(log n), com no máximo 2 engrenagens. Um laço que dobra o contador chega a n bem rápido.'],
+  },
+  m3_s5_entrada: {
+    falante: SABIO,
+    linhas: [
+      'A coluna A já está travada com um laço linear. Esta porta pede Θ(n²), usando as duas colunas.',
+      'Repare no que acontece com o termo n quando a outra coluna cresce mais rápido.',
+    ],
+  },
+  m3_s6_entrada: {
+    falante: SABIO,
+    linhas: [
+      'O Relógio Selado. O mecanismo está escondido; só o código aparece no painel.',
+      'Gire o mostrador e preveja quantas voltas ele dá para n = 16. Você tem 3 tentativas.',
+    ],
+  },
+  m3_s1_dica: {
+    falante: SABIO,
+    linhas: ['Uma engrenagem azul sozinha numa coluna já é Θ(n). As cinzas só somam ou multiplicam por constantes.'],
+  },
+  m3_s2_dica: {
+    falante: SABIO,
+    linhas: ['Empilhe as duas azuis na MESMA coluna: um for dentro do outro dá n · n = n².'],
+  },
+  m3_s3_dica: {
+    falante: SABIO,
+    linhas: ['Empilhe uma azul e uma verde na mesma coluna: n · log n.'],
+  },
+  m3_s4_dica: {
+    falante: SABIO,
+    linhas: ['Uma verde sozinha já é Θ(log n). Duas verdes empilhadas dariam log² n, que cresce mais rápido.'],
+  },
+  m3_s5_dica: {
+    falante: SABIO,
+    linhas: ['Na coluna B, empilhe duas azuis: n² + n ainda é Θ(n²), porque n² domina.'],
+  },
+  m3_s6_dica: {
+    falante: SABIO,
+    linhas: [
+      'O for externo gira n = 16 vezes. Para cada uma, o while dobra j de 1 até chegar a 16: 1, 2, 4, 8, ou seja, 4 voltas.',
+      'Total: 16 · 4 = 64 voltas. É o n log n do Merge Sort, agora visto como código.',
+    ],
+  },
+  engrenagemMestra_ganha: {
+    falante: SABIO,
+    linhas: [
+      'Você ganhou a Engrenagem Mestra!',
+      'Quem lê um laço e já sabe quanto ele custa não precisa mais girar engrenagens às cegas.',
+    ],
+  },
 } as const satisfies Record<string, Fala>;
 
 export type ChaveFala = keyof typeof FALAS;
@@ -223,6 +300,10 @@ export const TEXTOS = {
     pilar: '[J] Dividir',
     balanca: '[E] Balança',
     fusao: '[E] Fundir',
+    encaixe: '[E] Encaixe',
+    pedestal: '[E] Engrenagem',
+    alavanca: '[E] Alavanca',
+    mostrador: '[E] Mostrador',
   },
   hud: {
     dicas: 'E interagir  ·  G Grimório  ·  R reiniciar  ·  Esc pausa',
@@ -232,10 +313,12 @@ export const TEXTOS = {
     grimorio: 'Grimório',
     lanterna: 'Lanterna Binária',
     espada: 'Espada Divisora',
+    engrenagemMestra: 'Engrenagem Mestra',
   },
   recursos: {
     tocha: 'Tocha',
     energia: 'Energia',
+    tentativas: 'Tentativas',
   },
   runas: {
     maior: '▲',
@@ -252,6 +335,12 @@ export const TEXTOS = {
     m2_s2: 'Templo dos Pilares — Sala 2.2',
     m2_s3: 'Templo dos Pilares — Sala 2.3',
     m2_s4: 'Templo dos Pilares — Sala Serena',
+    m3_s1: 'Engrenagens do Relojoeiro — Sala 3.1',
+    m3_s2: 'Engrenagens do Relojoeiro — Sala 3.2',
+    m3_s3: 'Engrenagens do Relojoeiro — Sala 3.3',
+    m3_s4: 'Engrenagens do Relojoeiro — Sala 3.4',
+    m3_s5: 'Engrenagens do Relojoeiro — Sala 3.5',
+    m3_s6: 'Engrenagens do Relojoeiro — Relógio Selado',
   } as Readonly<Record<string, string>>,
   grimorio: {
     titulo: 'GRIMÓRIO',
@@ -285,6 +374,31 @@ export const TEXTOS = {
     semOrdem: 'Melhor possível sem ordem',
     curvaLinear: 'linear: n',
     curvaBinaria: 'binária: ⌊log₂ n⌋+1',
+  },
+  lacos: {
+    painel: 'Código do mecanismo',
+    painelVazio: '(mecanismo vazio)',
+    carregando: 'Nas mãos:',
+    engrenagens: { linear: 'Linear', dobradora: 'Dobradora', constante: 'Constante' },
+    conceito: 'Análise de laços: regras da soma e do produto',
+    conceitoPrevisao: 'Contar operações lendo o código',
+    voltasPara: (n: number) => `Voltas para n = ${n}`,
+    exigida: 'Exigida pela porta',
+    suaPrevisao: 'Sua previsão',
+    voltasReais: (n: number) => `Voltas reais (n = ${n})`,
+    tituloAlavanca: 'ALAVANCA DE TESTE',
+    tituloMostrador: 'MOSTRADOR DO RELÓGIO',
+    montada: 'Montagem',
+    passou: 'A porta destrava!',
+    naoPassou: 'A porta continua presa.',
+    fecharAlavanca: '[E] continuar',
+    ajudaMostrador: '←/→ ±1   ↑/↓ ±10   E confirmar   Esc sair',
+    previsao: (n: number) => `Voltas para n = ${n}:`,
+    curva: 'seu mecanismo',
+    curvaLinear: 'n',
+    curvaNlogn: 'n log n',
+    curvaQuadratica: 'n²',
+    eixoY: 'voltas',
   },
   ordenacao: {
     conceito: 'Ordenação por comparação e divisão e conquista',
@@ -384,4 +498,49 @@ export const TEXTOS_ORDENACAO = {
     `Você provou a ordem com ${comparacoes} comparações. Numa fileira já ordenada, a passada única gasta n − 1 = ${n - 1}: ` +
     `é o melhor caso, Ω(n), pois cada pilar precisa ser comparado ao menos uma vez. ` +
     `O Merge Sort gastaria ${merge} aqui: o algoritmo certo depende da entrada.`,
+} as const;
+
+/** Textos dinâmicos da Masmorra 3. */
+export const TEXTOS_LACOS = {
+  coluna: (nome: string, engrenagens: string, classe: string): string =>
+    `A coluna ${nome} aninha ${engrenagens}: ${classe}.`,
+  colunaUnica: (nome: string, engrenagem: string, classe: string): string =>
+    `A coluna ${nome} tem um laço ${engrenagem}: ${classe}.`,
+  soma: (classe: string): string => `Somando as colunas, domina o termo que cresce mais rápido: ${classe}.`,
+  avisoVazio: (): Fala => ({ falante: SABIO, linhas: ['O mecanismo está vazio. Coloque engrenagens nos encaixes antes de puxar a alavanca.'] }),
+  avisoClasse: (explicacao: string, montada: string, exigida: string, rapido: boolean): Fala => ({
+    falante: SABIO,
+    linhas: [
+      explicacao,
+      `Sua montagem é ${montada}, mas a porta pede ${exigida}. Ela cresce ${rapido ? 'rápido' : 'devagar'} demais.`,
+    ],
+  }),
+  avisoExcesso: (usadas: number, maximo: number): Fala => ({
+    falante: SABIO,
+    linhas: [`Você usou ${usadas} engrenagens; esta porta aceita no máximo ${maximo}.`],
+  }),
+  avisoColunas: (usadas: number, minimo: number): Fala => ({
+    falante: SABIO,
+    linhas: [`Esta porta exige ${minimo} colunas em uso; a sua montagem usa ${usadas}.`],
+  }),
+  errouPrevisao: (palpite: number, direcao: 'maior' | 'menor', restantes: number): Fala => ({
+    falante: SABIO,
+    linhas: [
+      `${palpite} não é a resposta: o mecanismo gira ${direcao === 'maior' ? 'mais' : 'menos'} que isso.`,
+      direcao === 'maior'
+        ? 'Lembre que o while roda inteiro para CADA volta do for: as contagens se multiplicam.'
+        : 'O while não vai até n: ele dobra j, então chega a n em ⌈log₂ n⌉ passos.',
+      `Restam ${restantes} tentativa(s).`,
+    ],
+  }),
+  falhaPrevisao: (n: number, resposta: number): Fala => ({
+    falante: SABIO,
+    linhas: [
+      'As tentativas acabaram e o relógio continua selado.',
+      `Para n = ${n}, o for gira ${n} vezes e o while ⌈log₂ ${n}⌉ vezes dentro de cada uma: ${resposta} voltas.`,
+    ],
+  }),
+  explicacaoPrevisao: (n: number, resposta: number, classe: string): string =>
+    `O laço externo gira n = ${n} vezes; o interno dobra j até n, então gira ⌈log₂ ${n}⌉ vezes a cada passo. ` +
+    `Aninhados, multiplicam: ${resposta} voltas, ${classe}. Ler o código e contar as operações é a análise de algoritmos.`,
 } as const;

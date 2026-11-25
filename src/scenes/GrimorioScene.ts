@@ -66,7 +66,8 @@ export class GrimorioScene extends Phaser.Scene {
     r.linhas.forEach((linha, i) => {
       const cor = i === 0 ? CORES_UI.destaque : CORES_UI.texto;
       criarTexto(this, x, y, linha.rotulo, fonte.pequena, cor);
-      const valor = linha.classe ? `${linha.valor}  ${linha.classe}` : String(linha.valor);
+      const numero = typeof linha.valor === 'number' ? linha.valor.toLocaleString('pt-BR') : linha.valor;
+      const valor = linha.classe ? `${numero}  ${linha.classe}` : numero;
       criarTexto(this, x + LAYOUT.larguraColunaTexto, y, valor, fonte.pequena, cor).setOrigin(1, 0);
       y += fonte.pequena * LAYOUT.espacoLinha;
     });
