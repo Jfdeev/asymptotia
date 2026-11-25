@@ -59,6 +59,6 @@ export class ControladorPrevisao {
       return;
     }
     this.erros = r.erros;
-    this.eventos.aoErrar(TEXTOS_LACOS.errouPrevisao(palpite, r.direcao, this.tentativas.atual));
+    this.eventos.aoErrar(TEXTOS_LACOS.errouPrevisao(palpite, r.direcao, this.tentativas.atual, r.erros, n));
   }
 }

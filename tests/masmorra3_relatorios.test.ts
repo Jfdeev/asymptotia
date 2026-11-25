@@ -90,6 +90,23 @@ describe('relatorioPrevisao (Relógio Selado)', () => {
   });
 });
 
+describe('dicas progressivas do Relógio Selado', () => {
+  it('a 2ª dica é diferente da 1ª, mesmo na mesma direção, e fica concreta com o n', () => {
+    const primeira = TEXTOS_LACOS.errouPrevisao(16, 'maior', 2, 1, 16).linhas;
+    const segunda = TEXTOS_LACOS.errouPrevisao(32, 'maior', 1, 2, 16).linhas;
+    expect(segunda[1]).not.toBe(primeira[1]);
+    expect(segunda[1]).toContain('n = 16');
+    expect(segunda[1]).not.toContain('64');
+    expect(primeira[2]).toContain('2 tentativa');
+  });
+
+  it('na 1ª dica, a direção muda o conselho', () => {
+    const mais = TEXTOS_LACOS.errouPrevisao(16, 'maior', 2, 1, 16).linhas[1];
+    const menos = TEXTOS_LACOS.errouPrevisao(256, 'menor', 2, 1, 16).linhas[1];
+    expect(mais).not.toBe(menos);
+  });
+});
+
 describe('rotuloCompacto', () => {
   it.each([
     [0, '0'],

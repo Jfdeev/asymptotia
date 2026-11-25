@@ -523,13 +523,19 @@ export const TEXTOS_LACOS = {
     falante: SABIO,
     linhas: [`Esta porta exige ${minimo} colunas em uso; a sua montagem usa ${usadas}.`],
   }),
-  errouPrevisao: (palpite: number, direcao: 'maior' | 'menor', restantes: number): Fala => ({
+  /**
+   * Dica progressiva do Relógio Selado: a 1ª dá a direção e a ideia geral;
+   * a 2ª fica concreta com o n da sala, sem entregar o produto.
+   */
+  errouPrevisao: (palpite: number, direcao: 'maior' | 'menor', restantes: number, erros: number, n: number): Fala => ({
     falante: SABIO,
     linhas: [
       `${palpite} não é a resposta: o mecanismo gira ${direcao === 'maior' ? 'mais' : 'menos'} que isso.`,
-      direcao === 'maior'
-        ? 'Lembre que o while roda inteiro para CADA volta do for: as contagens se multiplicam.'
-        : 'O while não vai até n: ele dobra j, então chega a n em ⌈log₂ n⌉ passos.',
+      erros === 1
+        ? direcao === 'maior'
+          ? 'Lembre que o while roda inteiro para CADA volta do for: as contagens se multiplicam.'
+          : 'O while não vai até n: ele dobra j, então chega a n em ⌈log₂ n⌉ passos.'
+        : `O for externo gira n = ${n} vezes. Para cada uma, conte quantas vezes o while dobra j, de 1 até chegar a ${n}.`,
       `Restam ${restantes} tentativa(s).`,
     ],
   }),
