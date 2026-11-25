@@ -29,8 +29,17 @@ new Phaser.Game({
     arcade: { gravity: { x: 0, y: 0 }, debug: false },
   },
   // Ordem importa: cenas posteriores são desenhadas por cima.
-  scene: [BootScene, TitleScene, RoomScene, UIScene, PuzzleOverlayPilares,
+  scene: [
+    BootScene,
+    TitleScene,
+    RoomScene,
+    UIScene,
+    PuzzleOverlayPilares,
     PuzzleOverlayAlavanca,
     PuzzleOverlayMostrador,
-    GrimorioScene, DialogScene, PauseScene, ControlsScene],
+    GrimorioScene,
+    DialogScene,
+    PauseScene,
+    ControlsScene,
+  ],
 });
