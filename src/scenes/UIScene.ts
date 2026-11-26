@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { HUD } from '../config';
 import { TEXTOS } from '../data/dialogos';
 import { CENAS, type DadosHud, REGISTRO_HUD } from './chaves';
+import { formatarRecurso } from '../ui/escalas';
 import { CORES_UI, criarTexto } from '../ui/widgets';
 
 const COR_BARRA = { fundo: 0x2a2438, cheio: 0xf4a261, borda: 0xf4f1de } as const;
@@ -53,7 +54,7 @@ export class UIScene extends Phaser.Scene {
     this.rotuloRecurso.setVisible(recurso !== undefined);
     if (!recurso) return;
 
-    this.rotuloRecurso.setText(`${recurso.rotulo}: ${recurso.atual}/${recurso.maximo}`);
+    this.rotuloRecurso.setText(`${recurso.rotulo}: ${formatarRecurso(recurso.atual)}/${formatarRecurso(recurso.maximo)}`);
     const { largura, altura } = HUD.barra;
     const x = HUD.margem;
     const y = this.rotuloRecurso.y + this.rotuloRecurso.height + HUD.margem / 4;
@@ -75,10 +76,12 @@ export class UIScene extends Phaser.Scene {
     this.textoPainel.setText([painel.titulo, '', ...painel.linhas].join('\n'));
     const x = this.scale.width - HUD.margem - largura;
     const altura = this.textoPainel.height + 2 * padding;
+    const y = painel.canto === 'inferior' ? this.scale.height - HUD.painel.baseInferior - altura : topo;
+    this.textoPainel.setY(y + padding);
     this.fundoPainel
       .fillStyle(CORES_UI.painel, alfa)
-      .fillRect(x, topo, largura, altura)
+      .fillRect(x, y, largura, altura)
       .lineStyle(1, CORES_UI.borda)
-      .strokeRect(x, topo, largura, altura);
+      .strokeRect(x, y, largura, altura);
   }
 }

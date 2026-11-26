@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INTERACAO, MASMORRA_1, MASMORRA_2, MASMORRA_3, MASMORRA_4, TILE } from '../src/config';
+import { INTERACAO, MASMORRA_1, MASMORRA_2, MASMORRA_3, MASMORRA_4, TILE, TRONO } from '../src/config';
 import { FALAS } from '../src/data/dialogos';
 import { carregarSala, pontoDeEntrada } from '../src/rooms/parser';
 import { existeSala, obterSala, SALA_INICIAL, todasAsSalas } from '../src/systems/RoomManager';
@@ -73,8 +73,10 @@ describe('RoomManager', () => {
     });
 
     it('a porta de saída do puzzle existe no mapa', () => {
-      if (!def.puzzle) return;
-      expect(sala.entidades.some((e) => e.tipo === 'porta' && e.simbolo === def.puzzle!.saida)).toBe(true);
+      // O chefe (tsp) não tem porta de saída: vencer leva ao final.
+      if (!def.puzzle || def.puzzle.tipo === 'tsp') return;
+      const { saida } = def.puzzle;
+      expect(sala.entidades.some((e) => e.tipo === 'porta' && e.simbolo === saida)).toBe(true);
     });
   });
 
@@ -155,8 +157,8 @@ describe('RoomManager', () => {
     const vila = obterSala('vila');
     const porta2 = carregarSala(vila).entidades.find((e) => e.tipo === 'porta' && e.destino === 'm2_s1');
     expect(porta2).toBeDefined();
-    expect(vila.trancas).toEqual({ [porta2!.simbolo]: 'm1_s4', '3': 'm2_s4', '4': 'm3_s6' });
-    expect(vila.selos).toEqual({ '1': 'm1_s4', '2': 'm2_s4', '3': 'm3_s6', '4': 'm4_s5' });
+    expect(vila.trancas).toEqual({ [porta2!.simbolo]: 'm1_s4', '3': 'm2_s4', '4': 'm3_s6', '5': 'm4_s5' });
+    expect(vila.selos).toEqual({ '1': 'm1_s4', '2': 'm2_s4', '3': 'm3_s6', '4': 'm4_s5', '5': 'trono' });
     for (const salaId of [...Object.values(vila.trancas!), ...Object.values(vila.selos!)]) {
       expect(existeSala(salaId)).toBe(true);
     }
@@ -174,7 +176,7 @@ describe('RoomManager', () => {
 
   it('as portas a leste da vila levam às masmorras em ordem, separadas por 2+ linhas', () => {
     const portas = carregarSala(obterSala('vila'))
-      .entidades.filter((e) => e.tipo === 'porta')
+      .entidades.filter((e) => e.tipo === 'porta' && e.col > 0)
       .sort((a, b) => a.lin - b.lin);
     expect(portas.map((p) => p.destino)).toEqual(['m1_s1', 'm2_s1', 'm3_s1', 'm4_s1']);
     for (let i = 1; i < portas.length; i++) expect(portas[i].lin - portas[i - 1].lin).toBeGreaterThanOrEqual(3);
@@ -190,5 +192,13 @@ describe('RoomManager', () => {
     expect(s1.concedeAoFalar?.[mercador.simbolo]).toEqual({ item: 'bussola', falaDepois: 'mercador_de_novo' });
     expect(FALAS[s1.concedeAoFalar![mercador.simbolo].falaDepois]).toBeDefined();
     expect(MASMORRA_4.salas.every((s) => obterSala(s.id).recurso === undefined)).toBe(true);
+  });
+
+  it('a porta do Trono fica na parede oeste da vila, selada até vencer o Mercado', () => {
+    const vila = obterSala('vila');
+    const porta = carregarSala(vila).entidades.find((e) => e.tipo === 'porta' && e.destino === TRONO.id)!;
+    expect(porta.col).toBe(0);
+    expect(vila.trancas?.[porta.simbolo]).toBe('m4_s5');
+    expect(obterSala(TRONO.id).destinos).toEqual({ V: 'vila' });
   });
 });

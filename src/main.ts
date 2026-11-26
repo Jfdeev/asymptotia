@@ -3,10 +3,12 @@ import { TELA } from './config';
 import { BootScene } from './scenes/BootScene';
 import { ControlsScene } from './scenes/ControlsScene';
 import { DialogScene } from './scenes/DialogScene';
+import { EndScene } from './scenes/EndScene';
 import { GrimorioScene } from './scenes/GrimorioScene';
 import { PauseScene } from './scenes/PauseScene';
 import { PuzzleOverlayAlavanca } from './scenes/PuzzleOverlayAlavanca';
 import { PuzzleOverlayBalcao } from './scenes/PuzzleOverlayBalcao';
+import { PuzzleOverlayForcaBruta } from './scenes/PuzzleOverlayForcaBruta';
 import { PuzzleOverlayMochila } from './scenes/PuzzleOverlayMochila';
 import { PuzzleOverlayMostrador } from './scenes/PuzzleOverlayMostrador';
 import { PuzzleOverlayPilares } from './scenes/PuzzleOverlayPilares';
@@ -41,9 +43,11 @@ new Phaser.Game({
     PuzzleOverlayMostrador,
     PuzzleOverlayBalcao,
     PuzzleOverlayMochila,
+    PuzzleOverlayForcaBruta,
     GrimorioScene,
     DialogScene,
     PauseScene,
     ControlsScene,
+    EndScene,
   ],
 });

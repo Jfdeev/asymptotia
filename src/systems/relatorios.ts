@@ -1,5 +1,15 @@
-import { GRIMORIO } from '../config';
-import { type Fala, letraDoPilar, TEXTOS, TEXTOS_BUSCA, TEXTOS_GULOSO, TEXTOS_LACOS, TEXTOS_ORDENACAO } from '../data/dialogos';
+import { GRIMORIO, MASMORRA_3, TRONO } from '../config';
+import {
+  type Fala,
+  letraDoPilar,
+  TEXTOS,
+  TEXTOS_BUSCA,
+  TEXTOS_GULOSO,
+  TEXTOS_LACOS,
+  TEXTOS_ORDENACAO,
+  TEXTOS_TRONO,
+} from '../data/dialogos';
+import { fatorial, heldKarp, type Ponto, vizinhoMaisProximo } from '../logic/tsp';
 import {
   type Item,
   mochilaGulosa,
@@ -16,7 +26,6 @@ import {
   classeDe,
   contarVoltas,
   direcaoDoErro,
-  engrenagensUsadas,
   type Mecanismo,
   nomeDaColuna,
 } from '../logic/lacos';
@@ -30,7 +39,7 @@ import {
   piorCasoQuadratico,
   tetoLog2,
 } from '../logic/ordenacao';
-import { type ClasseBestiario, paginaDoBestiario } from './progresso';
+import { type ClasseBestiario, paginaDoBestiario, type Progresso } from './progresso';
 
 /** Curva de referência do gráfico: y = f(x) amostrada nos inteiros. */
 export interface Curva {
@@ -307,7 +316,8 @@ export function relatorioLacos(titulo: string, mecanismo: Mecanismo, exigida: Cl
       rotulo: TEXTOS.grimorio.voce,
     }),
     explicacao: explicarMecanismo(mecanismo),
-    marca: engrenagensUsadas(mecanismo),
+    // Voltas para n = 64: menor é melhor (sem laços supérfluos) e o final soma essas voltas.
+    marca: contarVoltas(mecanismo, MASMORRA_3.nsDeTeste[1]),
     classes: paginasDoMecanismo(mecanismo),
   };
 }
@@ -481,6 +491,92 @@ export function relatorioMochila(
     marca: valorTotal(itens, quantidades),
     marcaMaiorEMelhor: true,
     classes: [],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Chefe — Trono do Rei Exponencial
+// ---------------------------------------------------------------------------
+
+/** Distância em tiles com uma casa, em pt-BR. */
+export function formatarDistancia(d: number): string {
+  return d.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+}
+
+/** Quanto uma rota passa do ótimo, em % (0 quando é ótima). */
+export function percentualAcima(comprimento: number, otimo: number): number {
+  return otimo === 0 ? 0 : ((comprimento - otimo) / otimo) * 100;
+}
+
+function descreverRota(comprimento: number, otimo: number): string {
+  return `${formatarDistancia(comprimento)} (${TEXTOS_TRONO.acimaDoOtimo(percentualAcima(comprimento, otimo))})`;
+}
+
+/** Fala do Rei quando a rota estoura a mana: quanto gastou, o orçamento e o ótimo da fase. */
+export function falaAbsorve(gasto: number, orcamento: number, pontos: readonly Ponto[]): Fala {
+  return TEXTOS_TRONO.absorve(formatarDistancia(gasto), formatarDistancia(orcamento), formatarDistancia(heldKarp(pontos).comprimento));
+}
+
+/**
+ * Relatório final do chefe (fase 3): sua rota × ótimo (Held-Karp) × vizinho mais próximo, com o percentual
+ * acima do ótimo, e o gráfico de k², 2ᵏ e k! (escala log) com as rotas da fase 3.
+ */
+export function relatorioTrono(titulo: string, pontos: readonly Ponto[], comprimento: number): DadosRelatorio {
+  const t = TEXTOS.trono;
+  const otimo = heldKarp(pontos).comprimento;
+  const vizinho = vizinhoMaisProximo(pontos).comprimento;
+  const k = pontos.length - 1;
+  const inteiro = (x: number) => Math.max(1, Math.floor(x));
+  return {
+    titulo,
+    conceito: t.conceito,
+    linhas: [
+      { rotulo: t.sua, valor: descreverRota(comprimento, otimo) },
+      { rotulo: t.otima, valor: formatarDistancia(otimo) },
+      { rotulo: t.vizinho, valor: descreverRota(vizinho, otimo) },
+    ],
+    grafico: {
+      rotuloX: t.eixoX,
+      rotuloY: t.eixoY,
+      xMax: Math.ceil(k * GRIMORIO.fatorEixoX),
+      curvas: [
+        { rotulo: t.curvaQuadratica, cor: CORES_CURVAS.quadratica, f: (x) => Math.max(1, inteiro(x) ** 2) },
+        { rotulo: t.curvaExponencial, cor: CORES_CURVAS.nlogn, f: (x) => 2 ** inteiro(x) },
+        { rotulo: t.curvaFatorial, cor: CORES_CURVAS.linear, f: (x) => fatorial(inteiro(x)) },
+      ],
+      ponto: { x: k, y: fatorial(k) / 2, rotulo: t.pontoFase3 },
+      escalaY: 'log',
+    },
+    explicacao: TEXTOS_TRONO.explicacao(formatarDistancia(comprimento), formatarDistancia(otimo), formatarDistancia(vizinho)),
+    marca: comprimento,
+    classes: ['exponencial', 'fatorial'],
+  };
+}
+
+export interface EstatisticasFinais {
+  /** null quando o jogador não tem marca naquela masmorra (ex.: pulou pelo Modo Apresentação). */
+  readonly aberturas: number | null;
+  readonly comparacoes: number | null;
+  readonly voltas: number | null;
+  readonly distancia: number | null;
+}
+
+/** Soma as melhores marcas das salas cujo id começa com o prefixo; null se não há nenhuma. */
+function somaDasMarcas(p: Progresso, prefixo: string, excluir: readonly string[] = []): number | null {
+  const marcas = Object.entries(p.melhores).filter(([id]) => id.startsWith(prefixo) && !excluir.includes(id));
+  return marcas.length === 0 ? null : marcas.reduce((total, [, m]) => total + m, 0);
+}
+
+/**
+ * Estatísticas do final: aberturas (Cripta), comparações (Templo), voltas para n = 64 (Relojoeiro,
+ * sem o Relógio Selado, cuja marca é de tentativas) e a distância da rota final (Trono).
+ */
+export function estatisticasFinais(p: Progresso): EstatisticasFinais {
+  return {
+    aberturas: somaDasMarcas(p, 'm1_'),
+    comparacoes: somaDasMarcas(p, 'm2_'),
+    voltas: somaDasMarcas(p, 'm3_', ['m3_s6']),
+    distancia: p.melhores[TRONO.id] ?? null,
   };
 }
 

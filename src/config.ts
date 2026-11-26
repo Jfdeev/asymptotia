@@ -190,6 +190,48 @@ export const MASMORRA_4 = {
   requisito: 'm3_s6',
 } as const;
 
+/**
+ * Chefe — Trono do Rei Exponencial (caixeiro-viajante). Tabela da seção 7.5 da spec.
+ * Distâncias em tiles, entre centros. Cristais gerados com seed (ver posicoesDaFase).
+ */
+export const TRONO = {
+  id: 'trono',
+  /** Arena em tiles (com paredes). */
+  arena: { largura: 28, altura: 16 },
+  /** Zoom da câmera na arena: 28 × 16 tiles × 16 px × 2 = 896 × 512, cabe inteira na tela de 960 × 540. */
+  zoom: 2,
+  /** Trono: onde o herói começa e para onde volta. */
+  trono: { x: 14, y: 13 },
+  /** Onde os cristais podem cair (tiles, inclusive) e a distância mínima entre eles e o trono. */
+  area: { minX: 2, maxX: 25, minY: 2, maxY: 11 },
+  espacoMinimo: 3,
+  fases: [
+    // Seeds escolhidas para: a rota pretendida não roçar outro cristal; nas fases 1–2 o vizinho
+    // mais próximo NÃO bastar; na fase 3 ele não ser ótimo, mas caber no orçamento.
+    { k: 4, seed: 16, orcamento: 'otimo', fator: 1.05 },
+    { k: 7, seed: 16, orcamento: 'otimo', fator: 1.15 },
+    { k: 12, seed: 4, orcamento: 'vizinho', fator: 1.05 },
+  ],
+  /** Distância (px de mundo) entre o herói e o centro do cristal/trono para contar como toque. */
+  raioToque: 10,
+  /** Folga (tiles) entre um trecho da rota pretendida e qualquer outro cristal ainda não coletado. */
+  folgaCaminho: 1.25,
+  /** Força bruta da fase 3: quanto tempo conta de verdade e quanto de cada quadro pode usar. */
+  forcaBruta: { duracaoMs: 4000, fatiaMs: 10, lote: 5000, extrapolar: [15, 20, 25] },
+  /** Masmorra 4 precisa estar concluída para a porta do Trono abrir. */
+  requisito: 'm4_s5',
+} as const;
+
+/** Arena do chefe e overlay da força bruta. */
+export const TRONO_VISUAL = {
+  /** Onde o Rei fica (decoração, em tiles). */
+  rei: { x: 14, y: 1 },
+  alfaColetado: 0.25,
+  seta: { distancia: 14, tamanho: 6, cor: 0xf4c430 },
+  forcaBruta: { linhaY: 110, linha: 30, botaoY: 300 },
+  fim: { tituloY: 30, linha: 24, folga: 8 },
+} as const;
+
 /** Overlays do balcão e da mochila (Masmorra 4). */
 export const MERCADO_VISUAL = {
   /** Intervalo entre os passos animados da Bússola (ms). */
@@ -303,7 +345,7 @@ export const GRIMORIO = {
 export const HUD = {
   margem: 16,
   /** Painel de pseudocódigo: canto superior direito, abaixo dos (até 3) itens. */
-  painel: { largura: 230, topo: 84, padding: 10, alfa: 0.9 },
+  painel: { largura: 230, topo: 84, padding: 10, alfa: 0.9, baseInferior: 40 },
   barra: { largura: 220, altura: 16 },
   fonte: { pequena: 14, media: 18, grande: 22, titulo: 48 },
 } as const;

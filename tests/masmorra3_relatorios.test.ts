@@ -12,7 +12,7 @@ import {
 } from '../src/systems/relatorios';
 import { progressoInicial } from '../src/systems/progresso';
 import { type Armazenamento, SaveSystem } from '../src/systems/SaveSystem';
-import { rotuloCompacto } from '../src/ui/escalas';
+import { espacarMarcas, numeroGrande, rotuloCompacto } from '../src/ui/escalas';
 
 const exemplo: Mecanismo = [['linear', 'dobradora'], ['linear']];
 
@@ -62,7 +62,7 @@ describe('relatorioLacos', () => {
       [1024 * 10 + 1024, 'Θ(n log n)'],
       ['Θ(n log n)', undefined],
     ]);
-    expect(r.marca).toBe(3);
+    expect(r.marca).toBe(64 * 6 + 64);
   });
 
   it('gráfico em escala log, com curvas ≥ 1 (log de 0 quebraria o traço)', () => {
@@ -116,6 +116,7 @@ describe('rotuloCompacto', () => {
     [100000, '100 mil'],
     [1000000, '1 mi'],
     [2500000000, '2,5 bi'],
+    [1.3e12, '1,3 tri'],
   ])('%d → %s', (v, texto) => {
     expect(rotuloCompacto(v)).toBe(texto);
   });
@@ -133,5 +134,26 @@ describe('save com os itens da Masmorra 3', () => {
     const p = { ...progressoInicial('m3_s6'), itens: ['grimorio', 'engrenagemMestra'] as const };
     save.salvar(p);
     expect(save.carregar()).toEqual(p);
+  });
+});
+
+describe('numeroGrande', () => {
+  it.each([
+    [239_500_800, '239,5 mi'],
+    [6.5e11, '650 bi'],
+    [1.2e18, '1,2 × 10¹⁸'],
+    [7.76e24, '7,8 × 10²⁴'],
+  ])('%d → %s', (v, texto) => {
+    expect(numeroGrande(v)).toBe(texto);
+  });
+});
+
+describe('espacarMarcas', () => {
+  it('mantém no máximo o limite, pulando de forma regular', () => {
+    const potencias = Array.from({ length: 14 }, (_, i) => 10 ** i);
+    const marcas = espacarMarcas(potencias, 7);
+    expect(marcas).toHaveLength(7);
+    expect(marcas.slice(0, 3)).toEqual([1, 100, 10_000]);
+    expect(espacarMarcas([1, 10, 100], 7)).toEqual([1, 10, 100]);
   });
 });

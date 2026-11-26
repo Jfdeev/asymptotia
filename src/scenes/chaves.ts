@@ -13,6 +13,8 @@ export const CENAS = {
   mostrador: 'PuzzleOverlayMostrador',
   balcao: 'PuzzleOverlayBalcao',
   mochila: 'PuzzleOverlayMochila',
+  forcaBruta: 'PuzzleOverlayForcaBruta',
+  fim: 'EndScene',
 } as const;
 
 /**
@@ -31,7 +33,12 @@ export interface DadosHud {
   /** Nomes dos itens do jogador mostrados na HUD. */
   readonly itens: readonly string[];
   /** Painel lateral (pseudocódigo do mecanismo na Masmorra 3). */
-  readonly painel?: { readonly titulo: string; readonly linhas: readonly string[] };
+  readonly painel?: {
+    readonly titulo: string;
+    readonly linhas: readonly string[];
+    /** Canto da tela (padrão: superior). No Trono vai embaixo, onde a arena não tem cristais. */
+    readonly canto?: 'superior' | 'inferior';
+  };
 }
 
 /** Dados de entrada da RoomScene. */

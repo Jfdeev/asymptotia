@@ -1,6 +1,7 @@
 import type { ChaveFala } from '../data/dialogos';
 import type { Item as ItemDaMochila } from '../logic/guloso';
 import type { Exigencia, Mecanismo, TipoEngrenagem } from '../logic/lacos';
+import type { Ponto } from '../logic/tsp';
 import type { Item } from '../systems/progresso';
 
 export type TipoTile = 'parede' | 'chao';
@@ -42,7 +43,14 @@ export interface DefinicaoSala {
   /** Recurso limitado da sala (ausente na vila). */
   readonly recurso?: { readonly tipo: TipoRecurso; readonly maximo: number };
   /** Quebra-cabeça da sala; baús ou pilares do mapa entram no puzzle da esquerda para a direita. */
-  readonly puzzle?: PuzzleBusca | PuzzleOrdenacao | PuzzleLacos | PuzzlePrevisao | PuzzleTroco | PuzzleMochila;
+  readonly puzzle?:
+    | PuzzleBusca
+    | PuzzleOrdenacao
+    | PuzzleLacos
+    | PuzzlePrevisao
+    | PuzzleTroco
+    | PuzzleMochila
+    | PuzzleTsp;
   /** NPCs que entregam um item ao fim da primeira conversa; depois dizem `falaDepois`. */
   readonly concedeAoFalar?: Readonly<Record<string, { readonly item: Item; readonly falaDepois: ChaveFala }>>;
   /** Portas que só abrem depois que a sala indicada for concluída (caractere → id da sala). */
@@ -53,6 +61,8 @@ export interface DefinicaoSala {
   readonly falaEntrada?: ChaveFala;
   /** Dica oferecida pelo Sábio quando o jogador falha. */
   readonly dica?: ChaveFala;
+  /** Zoom da câmera nesta sala (padrão: TILE.escala). */
+  readonly zoom?: number;
   /** Item ganho ao concluir a sala. */
   readonly concedeItem?: Item;
 }
@@ -113,6 +123,18 @@ export interface PuzzleMochila {
   readonly fracionaria: boolean;
   readonly exigido: number;
   readonly saida: string;
+}
+
+/** Uma fase do chefe: pontos (0 = trono, em tiles) e o orçamento de mana (distância). */
+export interface FaseTsp {
+  readonly pontos: readonly Ponto[];
+  readonly orcamento: number;
+}
+
+/** Chefe (caixeiro-viajante): fases na mesma arena. Sem porta de saída: vencer leva ao final. */
+export interface PuzzleTsp {
+  readonly tipo: 'tsp';
+  readonly fases: readonly FaseTsp[];
 }
 
 export interface Entidade extends Celula {

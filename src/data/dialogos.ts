@@ -11,6 +11,7 @@ export interface Fala {
 
 const SABIO = 'Sábio Bigó';
 const MERCADOR = 'Mercador Guloso';
+const REI = 'Rei Exponencial';
 const NARRADOR = '';
 
 /** Falas acionadas por NPCs, placas, objetos e eventos. A chave é referenciada nas salas. */
@@ -24,6 +25,7 @@ export const FALAS = {
       'Lembre-se: cada sala tem um recurso limitado. Se ele acabar, sua estratégia não escala.',
       'As portas a leste levam às masmorras, de cima para baixo, e abrem uma depois da outra.',
       'A primeira leva à Cripta dos Baús. Comece por lá.',
+      'Quando as quatro estiverem vencidas, a porta a oeste leva ao Trono do Rei.',
     ],
   },
   placa_movimento: {
@@ -324,6 +326,45 @@ export const FALAS = {
     falante: SABIO,
     linhas: ['Esqueça a relíquia de melhor razão: duas relíquias médias juntas enchem exatamente a mochila.'],
   },
+  rei_intro: {
+    falante: REI,
+    linhas: [
+      'Então você chegou ao meu trono. Meu poder dobra a cada passo; o seu cresce devagar.',
+      'Toque todos os cristais e volte ao trono. A mana mede a distância da sua rota, na ordem em que tocar os cristais.',
+      'Se a rota passar do orçamento, eu absorvo a mana e você recomeça. Quatro cristais: só 12 rotas. Fácil demais.',
+    ],
+  },
+  rei_fase2: {
+    falante: REI,
+    linhas: [
+      'Sorte. Agora são 7 cristais: 7!/2 = 2.520 rotas.',
+      'Cada cristal a mais multiplica as rotas. Isso é crescimento FATORIAL, mais rápido até que o exponencial.',
+    ],
+  },
+  rei_fase3: {
+    falante: REI,
+    linhas: [
+      'Doze cristais: 239.500.800 rotas. Encontrar a melhor é NP-difícil; ninguém conhece um algoritmo eficiente.',
+      'Repare: VERIFICAR o tamanho de uma rota é rápido, O(k). ENCONTRAR a menor é que explode.',
+      'Veja eu calcular a rota perfeita testando todas!',
+    ],
+  },
+  rei_final: {
+    falante: REI,
+    linhas: [
+      'Impossível! Uma heurística gulosa... e a rota coube!',
+      'O caixeiro-viajante é NP-difícil, e a versão de decisão ("existe rota menor que L?") é NP-completa.',
+      'Se alguém achar um algoritmo polinomial para ele, resolve TODOS os problemas de NP: é a questão P vs NP.',
+      'Enquanto ninguém responde, usamos heurísticas: rápidas, nem sempre ótimas, muitas vezes boas o bastante.',
+    ],
+  },
+  trono_dica: {
+    falante: SABIO,
+    linhas: [
+      'A mana conta só a ordem: trono, cristais e de volta ao trono. Cuidado para não encostar num cristal fora de hora.',
+      'Na última fase, siga a Bússola Gulosa: ela aponta o cristal mais próximo do ÚLTIMO que você tocou.',
+    ],
+  },
 } as const satisfies Record<string, Fala>;
 
 export type ChaveFala = keyof typeof FALAS;
@@ -393,6 +434,7 @@ export const TEXTOS = {
     tocha: 'Tocha',
     energia: 'Energia',
     tentativas: 'Tentativas',
+    mana: 'Mana',
   },
   runas: {
     maior: '▲',
@@ -420,6 +462,7 @@ export const TEXTOS = {
     m4_s3: 'Mercado do Mercador Guloso — Sala 4.3',
     m4_s4: 'Mercado do Mercador Guloso — Sala 4.4',
     m4_s5: 'Mercado do Mercador Guloso — Sala 4.5',
+    trono: 'Trono do Rei Exponencial',
   } as Readonly<Record<string, string>>,
   grimorio: {
     titulo: 'GRIMÓRIO',
@@ -453,6 +496,49 @@ export const TEXTOS = {
     semOrdem: 'Melhor possível sem ordem',
     curvaLinear: 'linear: n',
     curvaBinaria: 'binária: ⌊log₂ n⌋+1',
+  },
+  trono: {
+    fase: (n: number, total: number) => `Fase ${n}/${total}`,
+    cristais: (n: number, k: number) => `Cristais: ${n}/${k}`,
+    rota: (d: string) => `Rota até agora: ${d}`,
+    tituloForcaBruta: 'O REI CALCULA A ROTA PERFEITA',
+    botaoForcaBruta: '[Calcular a rota perfeita (força bruta)]',
+    pularForcaBruta: 'Esc pular',
+    fecharForcaBruta: '[E] continuar',
+    testadas: (n: string, total: string) => `Rotas testadas: ${n} de ${total}`,
+    taxa: (n: string) => `Taxa: ${n} rotas por segundo`,
+    melhorAteAgora: (v: string) => `Melhor rota até agora: ${v}`,
+    estimativa: (k: number, tempo: string) => `Para testar as ${k}!/2 rotas de ${k} cristais: ~${tempo}`,
+    extrapolacao: 'Na mesma velocidade, com mais cristais:',
+    linhaExtrapolada: (k: number, rotas: string, tempo: string) => `${k} cristais (${rotas} rotas): ~${tempo}`,
+    conclusao: 'A Bússola escolhe cada cristal num instante. A força bruta cresce como k!.',
+    conceito: 'Caixeiro-viajante: NP-difícil, explosão fatorial e heurísticas',
+    sua: 'Sua rota',
+    otima: 'Ótima (Held-Karp)',
+    vizinho: 'Vizinho mais próximo (Bússola)',
+    eixoX: 'k (cristais)',
+    eixoY: 'operações',
+    curvaQuadratica: 'k²',
+    curvaExponencial: '2ᵏ',
+    curvaFatorial: 'k!',
+    pontoFase3: 'fase 3',
+  },
+  fim: {
+    titulo: 'O REI FOI REDUZIDO',
+    subtitulo: 'Por uma redução polinomial, o Rei Exponencial virou... um problema que você já sabia resolver.',
+    licoes: 'O que você aprendeu',
+    licao1: 'Busca binária: Θ(log n), e o adversário prova que não dá para menos.',
+    licao2: 'Ordenação por comparação: dividir e conquistar leva a Θ(n log n).',
+    licao3: 'Análise de laços: em sequência somam, aninhados multiplicam.',
+    licao4: 'Gulosos: ótimos quando a escolha gulosa é segura; senão, programação dinâmica.',
+    estatisticas: 'Suas marcas',
+    aberturas: (v: string) => `Aberturas de baú (Cripta): ${v}`,
+    comparacoes: (v: string) => `Comparações (Templo): ${v}`,
+    voltas: (v: string) => `Voltas para n = 64 (Relojoeiro): ${v}`,
+    distancia: (v: string) => `Distância da rota final (Trono): ${v}`,
+    semMarca: '—',
+    creditos: 'Equipe: [NOMES DA EQUIPE]',
+    voltar: '[Enter] voltar ao título',
   },
   mercado: {
     tituloBalcao: 'BALCÃO DO TROCO',
@@ -698,4 +784,22 @@ export const TEXTOS_GULOSO = {
     `Na mochila 0/1 não dá para levar um pedaço: a melhor razão valor/peso pode deixar um buraco inútil. ` +
     `A Bússola chega a ${guloso}; o ótimo, ${otimo}, vem da programação dinâmica, que testa levar ou não cada item ` +
     'para cada capacidade (a subestrutura ótima continua valendo; a escolha gulosa, não).',
+} as const;
+
+/** Textos dinâmicos do Trono. */
+export const TEXTOS_TRONO = {
+  absorve: (gasto: string, orcamento: string, otimo: string): Fala => ({
+    falante: REI,
+    linhas: [
+      `Sua rota já gastou ${gasto} e o orçamento era ${orcamento}. Essa mana agora é minha!`,
+      `Existe rota de ${otimo}. Pense na ordem antes de sair correndo. Recomece a fase.`,
+    ],
+  }),
+  /** Percentual a mais que o ótimo: "+3,2%". */
+  acimaDoOtimo: (percentual: number): string =>
+    `+${percentual.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`,
+  explicacao: (sua: string, otimo: string, vizinho: string): string =>
+    `Sua rota mediu ${sua}; a melhor possível, achada pelo Held-Karp, mede ${otimo}; o vizinho mais próximo, ${vizinho}. ` +
+    'O Held-Karp é programação dinâmica sobre subconjuntos, O(k²·2ᵏ): exato, mas exponencial. A força bruta é pior, k!. ' +
+    'Por isso, para muitos cristais, usamos heurísticas como a Bússola: rápidas e quase sempre boas, sem garantia de ótimo.',
 } as const;

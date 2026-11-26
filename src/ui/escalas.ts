@@ -24,6 +24,7 @@ export function marcasEixo(max: number, quantidade: number): number[] {
 }
 
 const SUFIXOS = [
+  { base: 1e12, sufixo: 'tri' },
   { base: 1e9, sufixo: 'bi' },
   { base: 1e6, sufixo: 'mi' },
   { base: 1e3, sufixo: 'mil' },
@@ -37,9 +38,31 @@ export function rotuloCompacto(v: number): string {
   return `${String(valor).replace('.', ',')} ${faixa.sufixo}`;
 }
 
+/** No máximo `limite` marcas, pulando de forma regular e mantendo a primeira (ex.: 1, 100, 10 mil…). */
+export function espacarMarcas(marcas: readonly number[], limite: number): number[] {
+  const passo = Math.ceil(marcas.length / limite);
+  return marcas.filter((_, i) => i % passo === 0);
+}
+
 /** Marcas do eixo logarítmico: 1, 10, 100, ... até max. */
 export function potenciasDe10(max: number): number[] {
   const marcas: number[] = [];
   for (let v = 1; v <= max; v *= 10) marcas.push(v);
   return marcas;
+}
+
+const EXPOENTES = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+
+/** Números enormes (contagens de rotas): até 1 tri usa rotuloCompacto; acima, "7,8 × 10²⁴". */
+export function numeroGrande(v: number): string {
+  if (Math.abs(v) < 1e15) return rotuloCompacto(v);
+  const expoente = Math.floor(Math.log10(Math.abs(v)));
+  const mantissa = Math.round((v / 10 ** expoente) * 10) / 10;
+  const sobrescrito = [...String(expoente)].map((d) => EXPOENTES[Number(d)]).join('');
+  return `${String(mantissa).replace('.', ',')} × 10${sobrescrito}`;
+}
+
+/** Recursos inteiros como estão; a mana (distância) com uma casa, em pt-BR. */
+export function formatarRecurso(v: number): string {
+  return Number.isInteger(v) ? String(v) : v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

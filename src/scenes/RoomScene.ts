@@ -3,7 +3,7 @@ import { TEXTURAS } from '../assets/manifest';
 import { CAMADAS, CAMERA, HEROI, INTERACAO, MASMORRA_3, SALA_VISUAL, TILE } from '../config';
 import { type ChaveFala, type Fala, FALAS, TEXTOS } from '../data/dialogos';
 import { carregarSala, pontoDeEntrada } from '../rooms/parser';
-import type { Celula, DefinicaoSala, Entidade, TipoEntidade } from '../rooms/tipos';
+import type { Celula, DefinicaoSala, Entidade, PuzzleTsp, TipoEntidade } from '../rooms/tipos';
 import { limitar, limitesDaCamera } from '../systems/camera';
 import { indiceMaisProximo } from '../systems/interacao';
 import { velocidadeDoHeroi } from '../systems/movimento';
@@ -15,6 +15,7 @@ import {
   relatorioLacos,
   relatorioOrdenacao,
   relatorioPrevisao,
+  relatorioTrono,
 } from '../systems/relatorios';
 import { ResourceMeter } from '../systems/ResourceMeter';
 import { obterSala } from '../systems/RoomManager';
@@ -24,6 +25,8 @@ import { ControladorMercado } from './ControladorMercado';
 import { ControladorOficina } from './ControladorOficina';
 import { ControladorOrdenacao } from './ControladorOrdenacao';
 import { ControladorPrevisao } from './ControladorPrevisao';
+import { ControladorTrono } from './ControladorTrono';
+import type { DadosForcaBruta } from './PuzzleOverlayForcaBruta';
 import type { DadosDialogo } from './DialogScene';
 import type { DadosGrimorio } from './GrimorioScene';
 import type { DadosPausa } from './PauseScene';
@@ -52,6 +55,7 @@ const FALA_DA_SAIDA: Record<NonNullable<DefinicaoSala['puzzle']>['tipo'], ChaveF
   ordenacao: 'porta_trancada_pilares',
   lacos: 'porta_trancada_mecanismo',
   previsao: 'porta_trancada_mecanismo',
+  tsp: 'porta_trancada',
   troco: 'porta_trancada_mercado',
   mochila: 'porta_trancada_mercado',
 };
@@ -96,6 +100,7 @@ export class RoomScene extends Phaser.Scene {
   private oficina: ControladorOficina | null = null;
   private previsao: ControladorPrevisao | null = null;
   private mercado: ControladorMercado | null = null;
+  private trono: ControladorTrono | null = null;
   private saidaTrancada: ObjetoInterativo | null = null;
   /** Portas da vila seladas até a masmorra anterior ser vencida. */
   private portasSeladas: ObjetoInterativo[] = [];
@@ -116,6 +121,7 @@ export class RoomScene extends Phaser.Scene {
     this.oficina = null;
     this.previsao = null;
     this.mercado = null;
+    this.trono = null;
     this.saidaTrancada = null;
     this.portasSeladas = [];
     this.encerrada = false;
@@ -207,6 +213,7 @@ export class RoomScene extends Phaser.Scene {
     }
 
     this.oficina?.acompanharHeroi();
+    this.trono?.atualizar();
     const { alvo, pilar } = this.atualizarPrompt();
 
     if (alvo && (JustDown(t.e) || JustDown(t.espaco))) {
@@ -225,13 +232,10 @@ export class RoomScene extends Phaser.Scene {
   private configurarCamera(colunas: number, linhas: number): void {
     this.larguraMapa = colunas * TILE.tamanho;
     const camera = this.cameras.main;
-    camera.setZoom(TILE.escala);
-    const limites = limitesDaCamera(
-      this.larguraMapa,
-      linhas * TILE.tamanho,
-      camera.width / TILE.escala,
-      camera.height / TILE.escala,
-    );
+    // A arena do chefe usa zoom menor: no caixeiro-viajante é preciso ver todos os cristais.
+    const zoom = this.def.zoom ?? TILE.escala;
+    camera.setZoom(zoom);
+    const limites = limitesDaCamera(this.larguraMapa, linhas * TILE.tamanho, camera.width / zoom, camera.height / zoom);
     camera.setBounds(limites.x, limites.y, limites.largura, limites.altura);
     camera.startFollow(this.heroi, true, CAMERA.suavizacao, CAMERA.suavizacao);
   }
@@ -261,6 +265,11 @@ export class RoomScene extends Phaser.Scene {
     const { puzzle, nome } = this.def;
     if (!puzzle) return;
 
+    // O chefe não tem porta de saída: vencer leva ao final.
+    if (puzzle.tipo === 'tsp') {
+      this.montarTrono(puzzle);
+      return;
+    }
     if (!concluiu(progressoAtual.valor, this.def.id)) {
       this.saidaTrancada = this.porta(puzzle.saida);
       this.saidaTrancada?.imagem.setTexture(TEXTURAS.portaTrancada);
@@ -315,6 +324,46 @@ export class RoomScene extends Phaser.Scene {
           this.concluir(relatorioOrdenacao(nome, pilares.length, comparacoes, puzzle.exigeProva)),
       });
     }
+  }
+
+  /**
+   * Chefe: três fases na mesma arena. Estourar a mana reinicia só a fase (não a sala).
+   * Entre as fases o Rei fala; antes da 3ª ele se gaba com a força bruta; depois da 3ª vêm o
+   * Relatório, a fala final e o EndScene.
+   */
+  private montarTrono(puzzle: PuzzleTsp): void {
+    const trono = new ControladorTrono(this, puzzle, this.heroi, () => possui(progressoAtual.valor, 'bussola'), {
+      aoMudar: () => this.publicarHud(),
+      aoAbsorver: (fala) => this.abrirDialogo(fala, () => trono.iniciarFase(trono.numeroDaFase)),
+      aoVencerFase: (fase, comprimento, pontos) => {
+        const proxima = fase + 1;
+        if (proxima >= trono.totalDeFases) {
+          this.concluir(relatorioTrono(this.def.nome, pontos, comprimento), () =>
+            this.abrirDialogo(FALAS.rei_final, () => this.irParaOFinal()),
+          );
+          return;
+        }
+        const falaDaFase = FALAS[proxima === trono.totalDeFases - 1 ? 'rei_fase3' : 'rei_fase2'];
+        this.abrirDialogo(falaDaFase, () => {
+          if (proxima < trono.totalDeFases - 1) {
+            trono.iniciarFase(proxima);
+            return;
+          }
+          // A força bruta abre DEPOIS que o diálogo fecha e a sala é retomada.
+          this.abrirOverlay(CENAS.forcaBruta, {
+            retorno: CENAS.sala,
+            pontos: puzzle.fases[proxima].pontos,
+            aoFechar: () => trono.iniciarFase(proxima),
+          } satisfies DadosForcaBruta);
+        });
+      },
+    });
+    this.trono = trono;
+  }
+
+  private irParaOFinal(): void {
+    this.scene.stop(CENAS.ui);
+    this.scene.start(CENAS.fim);
   }
 
   /** Vila: portas seladas até a masmorra anterior acabar, e um selo sobre as já vencidas. */
@@ -488,8 +537,11 @@ export class RoomScene extends Phaser.Scene {
     }
   }
 
-  /** Sala vencida: registra a marca, concede o item, destranca a saída e abre o Relatório. */
-  private concluir(relatorio: DadosRelatorio): void {
+  /**
+   * Sala vencida: registra a marca, concede o item, destranca a saída e abre o Relatório.
+   * `depois` roda quando o Relatório (e a fala do item, se houver) fecha.
+   */
+  private concluir(relatorio: DadosRelatorio, depois?: () => void): void {
     const { concedeItem, id } = this.def;
     const ganhouItem = concedeItem !== undefined && !possui(progressoAtual.valor, concedeItem);
     progressoAtual.atualizar((p) => {
@@ -504,7 +556,7 @@ export class RoomScene extends Phaser.Scene {
       retorno: CENAS.sala,
       modo: 'relatorio',
       relatorio,
-      aoFechar: falaItem ? () => this.abrirDialogo(FALAS[falaItem]) : undefined,
+      aoFechar: falaItem ? () => this.abrirDialogo(FALAS[falaItem], depois) : depois,
     } satisfies DadosGrimorio);
   }
 
@@ -573,11 +625,12 @@ export class RoomScene extends Phaser.Scene {
 
   private publicarHud(): void {
     const recurso =
-      this.def.recurso && this.recurso
+      this.trono?.recursoHud() ??
+      (this.def.recurso && this.recurso
         ? { rotulo: TEXTOS.recursos[this.def.recurso.tipo], atual: this.recurso.atual, maximo: this.recurso.maximo }
-        : undefined;
+        : undefined);
     const itens = ITENS_NA_HUD.filter((i) => possui(progressoAtual.valor, i)).map((i) => TEXTOS.itens[i]);
-    const painel = this.oficina?.painel() ?? this.previsao?.painel();
+    const painel = this.oficina?.painel() ?? this.previsao?.painel() ?? this.trono?.painel();
     this.registry.set(REGISTRO_HUD, { nomeSala: this.def.nome, recurso, itens, painel } satisfies DadosHud);
   }
 }

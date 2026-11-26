@@ -33,6 +33,8 @@ const COR = {
   couro: 0x9c6644,
   couroEscuro: 0x6b4226,
   tunicaMercador: 0x9d4edd,
+  mantoRei: 0x9b2226,
+  arminho: 0xf1faee,
   cristal: 0x7df9ff,
   cristalBrilho: 0xffffff,
   altar: 0x5e548e,
@@ -135,6 +137,16 @@ const DESENHOS: Record<ChaveTextura, Desenho> = {
     g.fillStyle(COR.pele).fillRect(5, 3, 6, 5);
     g.fillStyle(COR.couroEscuro).fillRect(4, 1, 8, 3);
     g.fillStyle(COR.ouro).fillRect(6, 10, 4, 3);
+  },
+  [TEXTURAS.trono]: (g) => {
+    g.fillStyle(COR.mantoRei).fillRect(3, 1, 10, 9);
+    g.fillStyle(COR.ouro).fillRect(2, 0, 12, 2).fillRect(2, 9, 12, 3).fillRect(2, 12, 2, 4).fillRect(12, 12, 2, 4);
+  },
+  [TEXTURAS.rei]: (g) => {
+    g.fillStyle(COR.mantoRei).fillRect(2, 7, 12, 9);
+    g.fillStyle(COR.arminho).fillRect(2, 7, 12, 2);
+    g.fillStyle(COR.pele).fillRect(5, 3, 6, 5);
+    g.fillStyle(COR.ouro).fillRect(4, 0, 8, 3).fillRect(4, 0, 2, 1).fillRect(10, 0, 2, 1);
   },
   [TEXTURAS.engrenagemLinear]: engrenagem(COR.engrenagem),
   [TEXTURAS.engrenagemDobradora]: engrenagem(COR.engrenagemVerde),
