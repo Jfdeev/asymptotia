@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Item } from '../src/logic/guloso';
+import { type Item, trocoGuloso, trocoOtimo } from '../src/logic/guloso';
 import type { PuzzleMochila } from '../src/rooms/tipos';
 import { obterSala } from '../src/systems/RoomManager';
 import {
@@ -8,6 +8,7 @@ import {
   falaFalhaMochila,
   falaFalhaTroco,
   formatarValor,
+  moedasAcumuladas,
   relatorioMochila,
   relatorioTroco,
 } from '../src/systems/relatorios';
@@ -56,14 +57,21 @@ describe('falhas mostram o ótimo (aceite: "com o ótimo mostrado")', () => {
 });
 
 describe('relatórios do Mercado', () => {
-  it('troco: sua × gulosa × ótima, gráfico de moedas por valor', () => {
+  it('troco: sua × gulosa × ótima, gráfico do total de moedas acumulado', () => {
     const r = relatorioTroco('4.2', [3, 3], [1, 3, 4], 6);
     expect(r.linhas.map((l) => l.valor)).toEqual(['2 (3 + 3)', '3 (4 + 1 + 1)', '2 (3 + 3)']);
     expect(r.marca).toBe(2);
-    expect(r.grafico.ponto).toMatchObject({ x: 6, y: 2 });
-    const [gulosa, otima] = r.grafico.curvas;
-    expect([gulosa.f(6), otima.f(6), gulosa.f(6.5), otima.f(0.4)]).toEqual([3, 2, 3, 1]);
+    expect(r.grafico.ponto).toBeUndefined();
+    const [otima, gulosa] = r.grafico.curvas;
+    // Trocos 1..6 com moedas 1, 3, 4 — ótimo: 1,2,1,1,2,2 (soma 9); guloso: 1,2,1,1,2,3 (soma 10).
+    expect([otima.f(6), gulosa.f(6), gulosa.f(6.7), otima.f(0.4)]).toEqual([9, 10, 10, 0]);
     expect(r.explicacao).toContain('falha');
+  });
+
+  it('moedasAcumuladas soma as moedas de cada troco de 1 a x', () => {
+    // Guloso por troco: 1, 2, 1, 1, 2, 3.
+    expect(moedasAcumuladas([1, 3, 4], 6, trocoGuloso)).toEqual([0, 1, 3, 4, 5, 7, 10]);
+    expect(moedasAcumuladas([5], 3, trocoOtimo)).toEqual([0, 0, 0, 0]);
   });
 
   it('troco comum: a explicação diz que o guloso é ótimo', () => {

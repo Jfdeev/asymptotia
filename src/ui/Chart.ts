@@ -40,7 +40,7 @@ export function desenharGrafico(
   };
 
   const yMax = Math.ceil(
-    Math.max(dados.ponto.y, ...dados.curvas.map((c) => c.f(dados.xMax))) * ESTILO.folgaY,
+    Math.max(dados.ponto?.y ?? 0, ...dados.curvas.map((c) => c.f(dados.xMax))) * ESTILO.folgaY,
   );
   const escX = escalaLinear(0, dados.xMax, area.esquerda, area.direita);
   const escY: Escala =
@@ -64,11 +64,14 @@ export function desenharGrafico(
     g.strokePath();
   }
 
-  const px = escX(dados.ponto.x);
-  const py = escY(dados.ponto.y);
-  g.fillStyle(ESTILO.corPonto).fillCircle(px, py, ESTILO.raioPonto);
-  g.lineStyle(1, 0xffffff).strokeCircle(px, py, ESTILO.raioPonto);
-  criarTexto(cena, px + ESTILO.raioPonto * 2, py, `${dados.ponto.rotulo} (${rotuloCompacto(dados.ponto.y)})`, HUD.fonte.pequena, CORES_UI.destaque).setOrigin(0, 0.5);
+  const { ponto } = dados;
+  if (ponto) {
+    const px = escX(ponto.x);
+    const py = escY(ponto.y);
+    g.fillStyle(ESTILO.corPonto).fillCircle(px, py, ESTILO.raioPonto);
+    g.lineStyle(1, 0xffffff).strokeCircle(px, py, ESTILO.raioPonto);
+    criarTexto(cena, px + ESTILO.raioPonto * 2, py, `${ponto.rotulo} (${rotuloCompacto(ponto.y)})`, HUD.fonte.pequena, CORES_UI.destaque).setOrigin(0, 0.5);
+  }
 
   dados.curvas.forEach((curva, i) => {
     const ly = area.base + ESTILO.margemInferior + i * ESTILO.legendaLinha + ESTILO.legendaLinha / 2;

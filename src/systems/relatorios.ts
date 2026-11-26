@@ -44,7 +44,8 @@ export interface DadosGrafico {
   readonly rotuloY: string;
   readonly xMax: number;
   readonly curvas: readonly Curva[];
-  readonly ponto: { readonly x: number; readonly y: number; readonly rotulo: string };
+  /** Resultado do jogador; ausente quando o gráfico mostra outra grandeza (ex.: totais acumulados). */
+  readonly ponto?: { readonly x: number; readonly y: number; readonly rotulo: string };
   readonly escalaY: 'linear' | 'log';
 }
 
@@ -265,7 +266,7 @@ export function paginasDoMecanismo(mecanismo: Mecanismo): ClasseBestiario[] {
 }
 
 /** Gráfico das voltas do mecanismo sobre as curvas de referência (escala log: n² chega a milhões). */
-function graficoDoMecanismo(mecanismo: Mecanismo, xMax: number, ponto: DadosGrafico['ponto']): DadosGrafico {
+function graficoDoMecanismo(mecanismo: Mecanismo, xMax: number, ponto: NonNullable<DadosGrafico['ponto']>): DadosGrafico {
   const t = TEXTOS.lacos;
   const inteiro = (x: number) => Math.max(1, Math.floor(x));
   return {
@@ -390,12 +391,31 @@ export function falaFalhaMochila(
   );
 }
 
-/** Relatório do balcão: sua solução × gulosa × ótima, e o gráfico de moedas por valor de troco. */
+/**
+ * Total de moedas para dar todos os trocos de 1 a x (índice x), por uma estratégia.
+ * Valores que a estratégia não consegue pagar não somam nada.
+ */
+export function moedasAcumuladas(
+  moedas: readonly number[],
+  xMax: number,
+  estrategia: (moedas: readonly number[], valor: number) => number[] | null,
+): number[] {
+  const total = [0];
+  for (let v = 1; v <= xMax; v++) total[v] = total[v - 1] + (estrategia(moedas, v)?.length ?? 0);
+  return total;
+}
+
+/** Curva a partir de uma tabela por inteiro (o gráfico amostra x quebrados). */
+function acumulado(tabela: readonly number[]): (x: number) => number {
+  return (x) => tabela[Math.min(tabela.length - 1, Math.max(0, Math.floor(x)))];
+}
+
+/** Relatório do balcão: sua solução × gulosa × ótima, e o total de moedas acumulado por valor de troco. */
 export function relatorioTroco(titulo: string, dadas: readonly number[], moedas: readonly number[], valor: number): DadosRelatorio {
   const t = TEXTOS.mercado;
   const guloso = trocoGuloso(moedas, valor) ?? [];
   const otimo = trocoOtimo(moedas, valor) ?? [];
-  const contar = (f: (v: number) => number[] | null) => (x: number) => f(Math.max(1, Math.floor(x)))?.length ?? 0;
+  const xMax = Math.ceil(valor * GRIMORIO.fatorEixoX);
   const gulosoEOtimo = guloso.length === otimo.length;
   return {
     titulo,
@@ -408,12 +428,12 @@ export function relatorioTroco(titulo: string, dadas: readonly number[], moedas:
     grafico: {
       rotuloX: t.eixoXTroco,
       rotuloY: t.eixoYTroco,
-      xMax: Math.ceil(valor * GRIMORIO.fatorEixoX),
+      xMax,
+      // Ótima primeiro e gulosa por cima: quando coincidem (4.1), a gulosa aparece inteira.
       curvas: [
-        { rotulo: t.curvaGulosa, cor: CORES_CURVAS.linear, f: contar((v) => trocoGuloso(moedas, v)) },
-        { rotulo: t.curvaOtima, cor: CORES_CURVAS.log, f: contar((v) => trocoOtimo(moedas, v)) },
+        { rotulo: t.curvaOtima, cor: CORES_CURVAS.log, f: acumulado(moedasAcumuladas(moedas, xMax, trocoOtimo)) },
+        { rotulo: t.curvaGulosa, cor: CORES_CURVAS.linear, f: acumulado(moedasAcumuladas(moedas, xMax, trocoGuloso)) },
       ],
-      ponto: { x: valor, y: dadas.length, rotulo: TEXTOS.grimorio.voce },
       escalaY: 'linear',
     },
     explicacao: gulosoEOtimo

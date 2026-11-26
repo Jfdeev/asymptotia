@@ -128,13 +128,20 @@ export class PuzzleOverlayMochila extends Phaser.Scene {
     g.fillStyle(M.corVazio).fillRect(margem, M.barraY, M.barraLargura, M.barraAltura);
     g.fillStyle(M.corCheio).fillRect(margem, M.barraY, (M.barraLargura * peso) / capacidade, M.barraAltura);
 
-    this.camada.add(criarTexto(this, margem + 24, M.itensY - HUD.fonte.media * 1.6, T.cabecalhoItens, HUD.fonte.pequena, CORES_UI.apagado));
+    // Uma coluna por campo, em x fixo: o "▶" do cursor não desalinha a tabela.
+    const yCabecalho = M.itensY - HUD.fonte.media * 1.6;
+    T.colunasItens.forEach((titulo, c) =>
+      this.camada.add(criarTexto(this, margem + M.xColunas[c], yCabecalho, titulo, HUD.fonte.pequena, CORES_UI.apagado)),
+    );
     itens.forEach((item, i) => {
       const y = M.itensY + i * M.linhaItem;
       const ativo = i === this.cursor;
+      const cor = ativo ? CORES_UI.destaque : CORES_UI.texto;
       const razao = (item.valor / item.peso).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-      const linha = `${ativo ? '▶' : ' '} ${letraDoPilar(i)}      ${item.peso}      ${item.valor}      ${razao}`;
-      this.camada.add(criarTexto(this, margem, y, linha, HUD.fonte.media, ativo ? CORES_UI.destaque : CORES_UI.texto));
+      if (ativo) this.camada.add(criarTexto(this, margem, y, '▶', HUD.fonte.media, cor));
+      [letraDoPilar(i), String(item.peso), String(item.valor), razao].forEach((campo, c) =>
+        this.camada.add(criarTexto(this, margem + M.xColunas[c], y, campo, HUD.fonte.media, cor)),
+      );
       g.fillStyle(M.corVazio).fillRect(M.xBarraItem, y, M.larguraBarraItem, HUD.fonte.media);
       g.fillStyle(M.corCheio).fillRect(M.xBarraItem, y, (M.larguraBarraItem * this.q[i]) / item.peso, HUD.fonte.media);
       this.camada.add(

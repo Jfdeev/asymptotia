@@ -204,6 +204,8 @@ export const MERCADO_VISUAL = {
     barraAltura: 14,
     itensY: 170,
     linhaItem: 46,
+    /** x de cada coluna (item, peso, valor, valor/peso) a partir da margem. */
+    xColunas: [28, 110, 200, 300],
     larguraBarraItem: 160,
     xBarraItem: 600,
     corCheio: 0x2ec4b6,
