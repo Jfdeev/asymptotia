@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INTERACAO, MASMORRA_3, TILE } from '../src/config';
+import { MASMORRA_3 } from '../src/config';
 import {
   CONSTANTE,
   formatar,
@@ -29,7 +29,6 @@ import {
 } from '../src/logic/lacos';
 import { Oficina } from '../src/logic/oficina';
 import { oficinaMapa, posicoesNaGrade, relogioMapa } from '../src/rooms/masmorra3';
-import { carregarSala } from '../src/rooms/parser';
 import type { PuzzleLacos, PuzzlePrevisao } from '../src/rooms/tipos';
 import { paginaDoBestiario } from '../src/systems/progresso';
 import { obterSala } from '../src/systems/RoomManager';
@@ -305,33 +304,6 @@ describe('mapas da Masmorra 3', () => {
       { coluna: 1, nivel: 0 },
     ]);
   });
-
-  it.each(MASMORRA_3.salas.map((s) => [s.id] as const))(
-    'sala %s: toda vaga, alavanca e mostrador têm uma célula livre onde são o alvo mais próximo, sem empate',
-    (id) => {
-      const sala = carregarSala(obterSala(id));
-      // Todas as entidades competem pelo prompt, inclusive portas.
-      const alvos = sala.entidades;
-      const centro = (c: { col: number; lin: number }) => ({
-        x: c.col * TILE.tamanho + TILE.tamanho / 2,
-        y: c.lin * TILE.tamanho + TILE.tamanho / 2,
-      });
-      const livres = sala.tiles.flatMap((linha, lin) =>
-        linha.flatMap((t, col) =>
-          t === 'chao' && !sala.entidades.some((e) => e.col === col && e.lin === lin) ? [{ col, lin }] : [],
-        ),
-      );
-      for (const alvo of alvos.filter((e) => ['encaixe', 'pedestal', 'alavanca', 'mostrador'].includes(e.tipo))) {
-        const alcancavel = livres.some((cel) => {
-          const h = centro(cel);
-          const dist = (e: { col: number; lin: number }) => Math.hypot(centro(e).x - h.x, centro(e).y - h.y);
-          const d = dist(alvo);
-          return d <= INTERACAO.raio && alvos.every((o) => o === alvo || dist(o) > d);
-        });
-        expect(alcancavel, `${alvo.tipo} em (${alvo.col}, ${alvo.lin})`).toBe(true);
-      }
-    },
-  );
 
   it('relógio tem o mostrador e as duas portas', () => {
     const mapa = relogioMapa();

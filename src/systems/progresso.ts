@@ -3,7 +3,7 @@
  * O SaveSystem só persiste; quem decide o que muda é este módulo.
  */
 
-export type Item = 'grimorio' | 'lanterna' | 'espada' | 'engrenagemMestra';
+export type Item = 'grimorio' | 'lanterna' | 'espada' | 'engrenagemMestra' | 'bussola';
 
 /** Entradas do "Bestiário das Complexidades", na ordem de crescimento. */
 export const ORDEM_BESTIARIO = [
@@ -50,7 +50,7 @@ export function moverPara(p: Progresso, salaId: string): Progresso {
 }
 
 /**
- * Marca a sala como concluída, guarda a melhor marca (a menor) e libera no
+ * Marca a sala como concluída, guarda a melhor marca (a menor, ou a maior com `maiorEMelhor`) e libera no
  * Bestiário as classes de complexidade encontradas.
  */
 export function registrarConclusao(
@@ -58,12 +58,14 @@ export function registrarConclusao(
   salaId: string,
   marca: number,
   classes: readonly ClasseBestiario[],
+  maiorEMelhor = false,
 ): Progresso {
   const anterior = p.melhores[salaId];
+  const melhor = maiorEMelhor ? Math.max : Math.min;
   return {
     ...p,
     salasConcluidas: adicionarSemRepetir(p.salasConcluidas, [salaId]),
-    melhores: { ...p.melhores, [salaId]: anterior === undefined ? marca : Math.min(anterior, marca) },
+    melhores: { ...p.melhores, [salaId]: anterior === undefined ? marca : melhor(anterior, marca) },
     bestiario: ORDEM_BESTIARIO.filter((c) => p.bestiario.includes(c) || classes.includes(c)),
   };
 }

@@ -1,5 +1,14 @@
 import { GRIMORIO } from '../config';
-import { type Fala, letraDoPilar, TEXTOS, TEXTOS_BUSCA, TEXTOS_LACOS, TEXTOS_ORDENACAO } from '../data/dialogos';
+import { type Fala, letraDoPilar, TEXTOS, TEXTOS_BUSCA, TEXTOS_GULOSO, TEXTOS_LACOS, TEXTOS_ORDENACAO } from '../data/dialogos';
+import {
+  type Item,
+  mochilaGulosa,
+  mochilaOtima,
+  type Quantidades,
+  trocoGuloso,
+  trocoOtimo,
+  valorTotal,
+} from '../logic/guloso';
 import { type Classe, formatar } from '../logic/complexidade';
 import {
   type AvaliacaoMontagem,
@@ -54,8 +63,10 @@ export interface DadosRelatorio {
   readonly linhas: readonly LinhaRelatorio[];
   readonly grafico: DadosGrafico;
   readonly explicacao: string;
-  /** Marca do jogador (menor é melhor), guardada no Índice. */
+  /** Marca do jogador, guardada no Índice (menor é melhor, salvo `marcaMaiorEMelhor`). */
   readonly marca: number;
+  /** Mochila: a marca é o valor, e quanto maior melhor. */
+  readonly marcaMaiorEMelhor?: boolean;
   /** Classes de complexidade que o jogador encontrou na sala. */
   readonly classes: readonly ClasseBestiario[];
 }
@@ -322,3 +333,134 @@ export function relatorioPrevisao(titulo: string, oculto: Mecanismo, n: number, 
     classes: paginasDoMecanismo(oculto),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Masmorra 4 — Mercado do Mercador Guloso
+// ---------------------------------------------------------------------------
+
+/** Número com até 2 casas, em pt-BR (a mochila fracionária pode valer 233,33). */
+export function formatarValor(v: number): string {
+  return (Math.round(v * 100) / 100).toLocaleString('pt-BR');
+}
+
+/** Fração reduzida: 20/30 → "2/3". */
+function fracao(parte: number, total: number): string {
+  const mdc = (a: number, b: number): number => (b === 0 ? a : mdc(b, a % b));
+  const d = mdc(parte, total);
+  return `${parte / d}/${total / d}`;
+}
+
+/** "A + B + 2/3 de C": itens levados (por letra), com a fração quando não vai inteiro. */
+export function composicaoMochila(itens: readonly Item[], quantidades: Quantidades): string {
+  const partes = quantidades.flatMap((q, i) => {
+    if (q === 0) return [];
+    const letra = letraDoPilar(i);
+    return [q === itens[i].peso ? letra : `${fracao(q, itens[i].peso)} de ${letra}`];
+  });
+  return partes.length === 0 ? '—' : partes.join(' + ');
+}
+
+/** "220 (B + C)": valor e composição de uma mochila. */
+export function descreverMochila(itens: readonly Item[], quantidades: Quantidades): string {
+  return `${formatarValor(valorTotal(itens, quantidades))} (${composicaoMochila(itens, quantidades)})`;
+}
+
+/** Fala ao confirmar um troco de soma certa, mas com moedas demais: mostra o ótimo e o guloso. */
+export function falaFalhaTroco(dadas: readonly number[], moedas: readonly number[], valor: number): Fala {
+  return TEXTOS_GULOSO.falhaTroco(
+    dadas.length,
+    TEXTOS_GULOSO.moedas(trocoOtimo(moedas, valor) ?? []),
+    TEXTOS_GULOSO.moedas(trocoGuloso(moedas, valor) ?? []),
+  );
+}
+
+/** Fala ao confirmar uma mochila abaixo do exigido: mostra o ótimo e o guloso. */
+export function falaFalhaMochila(
+  itens: readonly Item[],
+  quantidades: Quantidades,
+  capacidade: number,
+  fracionaria: boolean,
+  exigido: number,
+): Fala {
+  return TEXTOS_GULOSO.falhaMochila(
+    formatarValor(valorTotal(itens, quantidades)),
+    formatarValor(exigido),
+    descreverMochila(itens, mochilaOtima(itens, capacidade, fracionaria)),
+    descreverMochila(itens, mochilaGulosa(itens, capacidade, fracionaria)),
+  );
+}
+
+/** Relatório do balcão: sua solução × gulosa × ótima, e o gráfico de moedas por valor de troco. */
+export function relatorioTroco(titulo: string, dadas: readonly number[], moedas: readonly number[], valor: number): DadosRelatorio {
+  const t = TEXTOS.mercado;
+  const guloso = trocoGuloso(moedas, valor) ?? [];
+  const otimo = trocoOtimo(moedas, valor) ?? [];
+  const contar = (f: (v: number) => number[] | null) => (x: number) => f(Math.max(1, Math.floor(x)))?.length ?? 0;
+  const gulosoEOtimo = guloso.length === otimo.length;
+  return {
+    titulo,
+    conceito: t.conceitoTroco,
+    linhas: [
+      { rotulo: t.sua, valor: TEXTOS_GULOSO.moedas(dadas) },
+      { rotulo: t.gulosa, valor: TEXTOS_GULOSO.moedas(guloso) },
+      { rotulo: t.otimaPD, valor: TEXTOS_GULOSO.moedas(otimo) },
+    ],
+    grafico: {
+      rotuloX: t.eixoXTroco,
+      rotuloY: t.eixoYTroco,
+      xMax: Math.ceil(valor * GRIMORIO.fatorEixoX),
+      curvas: [
+        { rotulo: t.curvaGulosa, cor: CORES_CURVAS.linear, f: contar((v) => trocoGuloso(moedas, v)) },
+        { rotulo: t.curvaOtima, cor: CORES_CURVAS.log, f: contar((v) => trocoOtimo(moedas, v)) },
+      ],
+      ponto: { x: valor, y: dadas.length, rotulo: TEXTOS.grimorio.voce },
+      escalaY: 'linear',
+    },
+    explicacao: gulosoEOtimo
+      ? TEXTOS_GULOSO.explicacaoTrocoOtimo()
+      : TEXTOS_GULOSO.explicacaoTrocoFalho(TEXTOS_GULOSO.moedas(guloso), TEXTOS_GULOSO.moedas(otimo)),
+    marca: dadas.length,
+    classes: [],
+  };
+}
+
+/** Relatório da mochila: seu valor × guloso × ótimo, e o gráfico do valor conforme a capacidade. */
+export function relatorioMochila(
+  titulo: string,
+  itens: readonly Item[],
+  quantidades: Quantidades,
+  capacidade: number,
+  fracionaria: boolean,
+): DadosRelatorio {
+  const t = TEXTOS.mercado;
+  const guloso = mochilaGulosa(itens, capacidade, fracionaria);
+  const otimo = mochilaOtima(itens, capacidade, fracionaria);
+  const valorCom = (f: typeof mochilaGulosa) => (x: number) => valorTotal(itens, f(itens, Math.floor(x), fracionaria));
+  return {
+    titulo,
+    conceito: t.conceitoMochila,
+    linhas: [
+      { rotulo: t.sua, valor: descreverMochila(itens, quantidades) },
+      { rotulo: t.gulosa, valor: descreverMochila(itens, guloso) },
+      { rotulo: fracionaria ? t.otimaFracionaria : t.otimaPD, valor: descreverMochila(itens, otimo) },
+    ],
+    grafico: {
+      rotuloX: t.eixoXMochila,
+      rotuloY: t.eixoYMochila,
+      xMax: Math.ceil(capacidade * GRIMORIO.fatorEixoX),
+      curvas: [
+        { rotulo: t.curvaGulosa, cor: CORES_CURVAS.linear, f: valorCom(mochilaGulosa) },
+        { rotulo: t.curvaOtima, cor: CORES_CURVAS.log, f: valorCom(mochilaOtima) },
+      ],
+      ponto: { x: capacidade, y: valorTotal(itens, quantidades), rotulo: TEXTOS.grimorio.voce },
+      escalaY: 'linear',
+    },
+    explicacao: fracionaria
+      ? TEXTOS_GULOSO.explicacaoFracionaria()
+      : TEXTOS_GULOSO.explicacao01(descreverMochila(itens, guloso), descreverMochila(itens, otimo)),
+    marca: valorTotal(itens, quantidades),
+    marcaMaiorEMelhor: true,
+    classes: [],
+  };
+}
+

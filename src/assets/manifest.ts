@@ -27,6 +27,9 @@ export const TEXTURAS = {
   pedestal: 'pedestal',
   alavanca: 'alavanca',
   mostrador: 'mostrador',
+  balcao: 'balcao',
+  mochila: 'mochila',
+  mercador: 'mercador',
   cristal: 'cristal',
 } as const;
 

@@ -20,6 +20,12 @@ describe('progresso', () => {
     expect(inicial.salaAtual).toBe('vila');
   });
 
+  it('com maiorEMelhor (valor da mochila), guarda a maior marca', () => {
+    const p1 = registrarConclusao(inicial, 'm4_s4', 160, [], true);
+    expect(registrarConclusao(p1, 'm4_s4', 220, [], true).melhores.m4_s4).toBe(220);
+    expect(registrarConclusao(p1, 'm4_s4', 100, [], true).melhores.m4_s4).toBe(160);
+  });
+
   it('registrarConclusao marca a sala, guarda a menor marca e libera classes na ordem do bestiário', () => {
     const p1 = registrarConclusao(inicial, 'm1_s1', 6, ['linear', 'logaritmica']);
     expect(concluiu(p1, 'm1_s1')).toBe(true);

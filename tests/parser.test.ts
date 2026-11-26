@@ -63,11 +63,12 @@ describe('carregarSala', () => {
     expect(() => carregarSala(com({ destinos: {} }))).toThrow(/porta 'D' .* sem destino/);
   });
 
-  it('exige fala em NPCs e placas', () => {
-    const semFala = (tipo: 'npc' | 'placa') =>
+  it('exige fala em NPCs, placas e no Mercador', () => {
+    const semFala = (tipo: 'npc' | 'placa' | 'mercador') =>
       com({ mapa: ['###', '#PX', '###'], legenda: { '#': 'parede', P: 'spawn', X: tipo } });
     expect(() => carregarSala(semFala('npc'))).toThrow(/npc 'X' .* sem fala/);
     expect(() => carregarSala(semFala('placa'))).toThrow(/placa 'X' .* sem fala/);
+    expect(() => carregarSala(semFala('mercador'))).toThrow(/mercador 'X' .* sem fala/);
   });
 });
 

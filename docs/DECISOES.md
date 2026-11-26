@@ -70,6 +70,22 @@ Registro das escolhas feitas onde a spec estava ambígua ou onde o ambiente exig
 | 47 | O painel de pseudocódigo fica na HUD, no canto superior direito, e é atualizado a cada engrenagem colocada ou retirada. A alavanca também mostra o código abaixo das engrenagens. | Texto em pixels de tela fica nítido; o mapa da oficina deixa essa área livre. |
 | 48 | A alavanca calcula as voltas por fórmula (8, 64 e 1024) e anima só os contadores. | 1024² voltas não se simulam quadro a quadro. |
 | 49 | Relatório: gráfico em escala log, com a curva do mecanismo desenhada por cima das referências (n, n log n, n²); rótulos compactos ("1 mil", "1 mi"). A marca é o número de engrenagens usadas (3.6: tentativas). | n² em 1024 passa de um milhão; números longos não cabem no eixo. |
-| 50 | As portas da vila ficam na parede leste, de cima para baixo (1, 2, 3), com 3 linhas entre elas. | Uma porta por masmorra, sem empate de prompt entre portas vizinhas. |
+| 50 | As portas da vila ficam na parede leste, de cima para baixo (1, 2, 3 e, no M4, 4), com 3 linhas entre elas. | Uma porta por masmorra, sem empate de prompt entre portas vizinhas. |
 | 51 | Encaixes travados (3.5) têm textura própria e, ao usar E neles, uma fala explica que a coluna está travada. | No teste, o E num encaixe travado não dava retorno nenhum. |
+
+## M4 — Masmorra 4 (Mercado do Mercador Guloso)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| 52 | O critério guloso da mochila é sempre **valor/peso** (empate: o item de índice menor), no código, na Bússola e nos relatórios. | Com "maior valor primeiro", a 4.4 daria 220 e a lição sumiria; a spec fala em "guloso por valor/peso". |
+| 53 | A 4.5 usa as relíquias (peso, valor) = (9, 27), (8, 23), (7, 20), (4, 6), (2, 2) e capacidade 15: o guloso pega a de razão 3 e chega a 35; o ótimo (PD) é 8 + 7 = 43. A porta exige o ótimo calculado pela PD, não um número fixo. | A spec pede 5 itens em que o guloso não é ótimo. |
+| 54 | Confirmar um troco de soma certa com moedas demais, ou uma mochila abaixo do exigido, é **falha** (sala escurece, Tentar de novo / Ver dica), e a fala mostra o ótimo e o guloso. Soma errada ou excesso de peso é só um aviso. | Aceite do M4: "falha … com o ótimo mostrado". Mostrar o ótimo facilita a nova tentativa, de propósito: o objetivo é ver a diferença entre o guloso e o ótimo. |
+| 55 | "Bússola equipada" = possuir a Bússola (não há sistema de equipar). O Mercador a entrega na primeira conversa (sala 4.1); nas seguintes diz outra fala. | Mais simples; o item fica registrado no save para o chefe (M5). |
+| 56 | [Seguir a Bússola] é um botão clicável e também a tecla B. A Bússola continua do estado atual, um passo por vez, animada; durante a animação o resto da entrada fica bloqueado. | A spec fala em "botão" e "passo a passo e animada". |
+| 57 | Moedas, itens e o botão também respondem ao mouse, além do teclado. | A spec diz "clicando nas moedas". |
+| 58 | Mochila fracionária: as poções são despejadas em passos de 5 unidades de peso (→/E despeja, ← devolve). O valor é calculado como valor·q/peso, sem arredondar. | O ótimo da 4.3 (10 + 20 + 20 de 30) cai em múltiplos de 5; um teste garante isso. |
+| 59 | O Relatório do Mercado mostra sua solução × gulosa × ótima e um gráfico: moedas por valor de troco, ou valor por capacidade da mochila. Na mochila a marca é o valor (maior é melhor). As salas do Mercado não liberam páginas do Bestiário. | Seção 8 pede gráfico em todo relatório; as classes do Bestiário não se aplicam a estes problemas. |
+| 60 | O Mercador é uma entidade própria (`mercador`), com textura própria e fala obrigatória, como NPCs e placas. | Com o tipo `npc` ele ficaria com a cara do Sábio. |
+| 61 | O teste de alcance (todo objeto tem uma célula livre onde é o alvo mais próximo, sem empate) agora roda em todas as salas, com a regra do prompt: pilares disputam só entre si (J), o resto disputa o E. | Pega empates como o do altar no M2 em qualquer sala nova. |
+| 62 | A porta do Trono (M5) não cabe na parede leste com 3 linhas de folga; fica para a parede norte. | Planejado agora para as portas não mudarem de novo. |
 

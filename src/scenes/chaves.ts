@@ -11,6 +11,8 @@ export const CENAS = {
   pilares: 'PuzzleOverlayPilares',
   alavanca: 'PuzzleOverlayAlavanca',
   mostrador: 'PuzzleOverlayMostrador',
+  balcao: 'PuzzleOverlayBalcao',
+  mochila: 'PuzzleOverlayMochila',
 } as const;
 
 /**

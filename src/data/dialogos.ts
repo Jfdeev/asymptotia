@@ -10,6 +10,7 @@ export interface Fala {
 }
 
 const SABIO = 'Sábio Bigó';
+const MERCADOR = 'Mercador Guloso';
 const NARRADOR = '';
 
 /** Falas acionadas por NPCs, placas, objetos e eventos. A chave é referenciada nas salas. */
@@ -254,6 +255,75 @@ export const FALAS = {
       'Quem lê um laço e já sabe quanto ele custa não precisa mais girar engrenagens às cegas.',
     ],
   },
+  porta_trancada_mercado: {
+    falante: NARRADOR,
+    linhas: ['A porta só abre para quem resolver o negócio desta loja.'],
+  },
+  mercador: {
+    falante: MERCADOR,
+    linhas: [
+      'Bem-vindo ao meu mercado! Aqui eu sempre pego o que parece melhor AGORA. Nunca volto atrás.',
+      'Leve esta Bússola Gulosa, de graça. Nos balcões e nas mochilas, aperte B e ela faz a escolha gulosa por você.',
+      'Às vezes ela acerta. Às vezes... bem, aí é problema seu!',
+    ],
+  },
+  mercador_de_novo: {
+    falante: MERCADOR,
+    linhas: ['A Bússola já é sua. Siga-a quando quiser; só não reclame se ela errar!'],
+  },
+  bussola_ganha: {
+    falante: SABIO,
+    linhas: [
+      'Você ganhou a Bússola Gulosa!',
+      'Ela sempre aponta a escolha que parece melhor no momento. Descubra quando isso basta e quando não basta.',
+    ],
+  },
+  m4_s1_entrada: {
+    falante: SABIO,
+    linhas: [
+      'O Mercado do Mercador Guloso. Converse com ele antes de ir ao balcão.',
+      'No balcão, dê 87 de troco com o MENOR número de moedas. Clique nas moedas ou use ←/→ e E.',
+    ],
+  },
+  m4_s2_entrada: {
+    falante: SABIO,
+    linhas: ['Moedas alienígenas: 1, 3 e 4. Dê 6 de troco com o menor número de moedas. Será que a Bússola acerta?'],
+  },
+  m4_s3_entrada: {
+    falante: SABIO,
+    linhas: [
+      'Uma mochila que aguenta 50. As poções podem ser despejadas em parte: dá para levar só um pouco de uma.',
+      'A porta pede valor 240.',
+    ],
+  },
+  m4_s4_entrada: {
+    falante: SABIO,
+    linhas: ['Os mesmos itens, mas agora são relíquias inteiras: ou leva, ou não leva. A porta pede 220.'],
+  },
+  m4_s5_entrada: {
+    falante: SABIO,
+    linhas: ['Mochila de 15 e cinco relíquias. A porta só abre com o maior valor possível.'],
+  },
+  m4_s1_dica: {
+    falante: SABIO,
+    linhas: ['Com estas moedas, pegar sempre a maior que cabe funciona. Experimente a Bússola (B).'],
+  },
+  m4_s2_dica: {
+    falante: SABIO,
+    linhas: ['A moeda 4 parece ótima, mas deixa 2 para pagar com 1 + 1. E se você usasse duas moedas de 3?'],
+  },
+  m4_s3_dica: {
+    falante: SABIO,
+    linhas: ['Comece pelo que vale mais por unidade de peso e despeje até encher. Na fracionária, isso é ótimo.'],
+  },
+  m4_s4_dica: {
+    falante: SABIO,
+    linhas: ['O melhor valor por peso deixa um buraco que nada preenche. Compare as combinações que enchem a mochila.'],
+  },
+  m4_s5_dica: {
+    falante: SABIO,
+    linhas: ['Esqueça a relíquia de melhor razão: duas relíquias médias juntas enchem exatamente a mochila.'],
+  },
 } as const satisfies Record<string, Fala>;
 
 export type ChaveFala = keyof typeof FALAS;
@@ -304,6 +374,9 @@ export const TEXTOS = {
     pedestal: '[E] Engrenagem',
     alavanca: '[E] Alavanca',
     mostrador: '[E] Mostrador',
+    balcao: '[E] Balcão',
+    mochila: '[E] Mochila',
+    mercador: '[E] Falar',
   },
   hud: {
     dicas: 'E interagir  ·  G Grimório  ·  R reiniciar  ·  Esc pausa',
@@ -314,6 +387,7 @@ export const TEXTOS = {
     lanterna: 'Lanterna Binária',
     espada: 'Espada Divisora',
     engrenagemMestra: 'Engrenagem Mestra',
+    bussola: 'Bússola Gulosa',
   },
   recursos: {
     tocha: 'Tocha',
@@ -341,6 +415,11 @@ export const TEXTOS = {
     m3_s4: 'Engrenagens do Relojoeiro — Sala 3.4',
     m3_s5: 'Engrenagens do Relojoeiro — Sala 3.5',
     m3_s6: 'Engrenagens do Relojoeiro — Relógio Selado',
+    m4_s1: 'Mercado do Mercador Guloso — Sala 4.1',
+    m4_s2: 'Mercado do Mercador Guloso — Moedas Alienígenas',
+    m4_s3: 'Mercado do Mercador Guloso — Sala 4.3',
+    m4_s4: 'Mercado do Mercador Guloso — Sala 4.4',
+    m4_s5: 'Mercado do Mercador Guloso — Sala 4.5',
   } as Readonly<Record<string, string>>,
   grimorio: {
     titulo: 'GRIMÓRIO',
@@ -374,6 +453,34 @@ export const TEXTOS = {
     semOrdem: 'Melhor possível sem ordem',
     curvaLinear: 'linear: n',
     curvaBinaria: 'binária: ⌊log₂ n⌋+1',
+  },
+  mercado: {
+    tituloBalcao: 'BALCÃO DO TROCO',
+    tituloMochila: 'MOCHILA',
+    troco: (valor: number) => `Troco: ${valor}`,
+    dado: (valor: number) => `Dado: ${valor}`,
+    faltam: (valor: number) => `Faltam: ${valor}`,
+    moedasDadas: 'Moedas dadas:',
+    nenhuma: '(nenhuma)',
+    ajudaBalcao: '←/→ moeda   E dar   X devolver a última   C confirmar   Esc sair',
+    ajudaMochila01: '↑/↓ item   E pôr/tirar   C confirmar   Esc sair',
+    ajudaMochilaFracionaria: '↑/↓ item   →/E despejar   ← devolver   C confirmar   Esc sair',
+    bussola: '[B] Seguir a Bússola',
+    capacidade: (peso: number, capacidade: number) => `Peso: ${peso}/${capacidade}`,
+    valor: (valor: string) => `Valor: ${valor}`,
+    cabecalhoItens: 'item   peso   valor   valor/peso',
+    conceitoTroco: 'Algoritmos gulosos: o troco',
+    conceitoMochila: 'Algoritmos gulosos: a mochila',
+    sua: 'Sua solução',
+    gulosa: 'Gulosa (Bússola)',
+    otimaPD: 'Ótima (programação dinâmica)',
+    otimaFracionaria: 'Ótima (gulosa fracionária)',
+    eixoXTroco: 'troco',
+    eixoYTroco: 'moedas',
+    eixoXMochila: 'capacidade',
+    eixoYMochila: 'valor',
+    curvaGulosa: 'gulosa',
+    curvaOtima: 'ótima',
   },
   lacos: {
     painel: 'Código do mecanismo',
@@ -549,4 +656,46 @@ export const TEXTOS_LACOS = {
   explicacaoPrevisao: (n: number, resposta: number, classe: string): string =>
     `O laço externo gira n = ${n} vezes; o interno dobra j até n, então gira ⌈log₂ ${n}⌉ vezes a cada passo. ` +
     `Aninhados, multiplicam: ${resposta} voltas, ${classe}. Ler o código e contar as operações é a análise de algoritmos.`,
+} as const;
+
+/** Textos dinâmicos da Masmorra 4. */
+export const TEXTOS_GULOSO = {
+  moedas: (moedas: readonly number[]): string =>
+    moedas.length === 0 ? '—' : `${moedas.length} (${moedas.join(' + ')})`,
+  avisoSoma: (soma: number, valor: number): Fala => ({
+    falante: SABIO,
+    linhas: [`As moedas somam ${soma}, mas o troco é ${valor}. Acerte a soma antes de confirmar.`],
+  }),
+  avisoExcesso: (peso: number, capacidade: number): Fala => ({
+    falante: SABIO,
+    linhas: [`A mochila pesa ${peso}, mas só aguenta ${capacidade}. Tire alguma coisa antes de confirmar.`],
+  }),
+  falhaTroco: (usadas: number, otimo: string, guloso: string): Fala => ({
+    falante: SABIO,
+    linhas: [
+      `O troco está certo, mas com ${usadas} moedas. Dá para pagar com menos: ${otimo}.`,
+      `A escolha gulosa (${guloso}) pega a maior moeda primeiro e não volta atrás. Com estas moedas, isso não é seguro.`,
+    ],
+  }),
+  falhaMochila: (valor: string, exigido: string, otimo: string, guloso: string): Fala => ({
+    falante: SABIO,
+    linhas: [
+      `A mochila vale ${valor}, e a porta pede ${exigido}.`,
+      `O melhor possível é ${otimo}. A escolha gulosa por valor/peso daria ${guloso}.`,
+    ],
+  }),
+  explicacaoTrocoOtimo: (): string =>
+    'Neste sistema de moedas a escolha gulosa é ótima: pegar a maior moeda que cabe nunca atrapalha ' +
+    '(propriedade da escolha gulosa), e o que sobra é o mesmo problema, menor (subestrutura ótima).',
+  explicacaoTrocoFalho: (guloso: string, otimo: string): string =>
+    `Aqui a escolha gulosa falha: pegar a maior moeda primeiro dá ${guloso}, mas o ótimo é ${otimo}. ` +
+    'A subestrutura ótima continua valendo, só que a escolha gulosa não é segura: a programação dinâmica ' +
+    'testa todas as moedas para cada valor e acha o mínimo.',
+  explicacaoFracionaria: (): string =>
+    'Na mochila fracionária, encher pelo maior valor por unidade de peso é ótimo: se sobra espaço, ' +
+    'despejar mais do melhor item nunca piora (propriedade da escolha gulosa), e o espaço restante é o mesmo problema menor.',
+  explicacao01: (guloso: string, otimo: string): string =>
+    `Na mochila 0/1 não dá para levar um pedaço: a melhor razão valor/peso pode deixar um buraco inútil. ` +
+    `A Bússola chega a ${guloso}; o ótimo, ${otimo}, vem da programação dinâmica, que testa levar ou não cada item ` +
+    'para cada capacidade (a subestrutura ótima continua valendo; a escolha gulosa, não).',
 } as const;

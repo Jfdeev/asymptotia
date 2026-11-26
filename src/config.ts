@@ -135,6 +135,82 @@ export const MASMORRA_3 = {
   salaDaEngrenagem: 'm3_s6',
 } as const;
 
+/**
+ * Masmorra 4 — Mercado do Mercador Guloso (algoritmos gulosos). Tabelas da seção 7.4 da spec.
+ * O critério guloso da mochila é SEMPRE valor/peso (empate: o item de índice menor).
+ * Itens são [peso, valor]. `exige`: valor mínimo da mochila, ou 'otimo' (calculado por PD).
+ */
+export const MASMORRA_4 = {
+  salas: [
+    { id: 'm4_s1', tipo: 'troco', moedas: [1, 5, 10, 25, 50, 100], troco: 87, mercador: true },
+    { id: 'm4_s2', tipo: 'troco', moedas: [1, 3, 4], troco: 6, mercador: false },
+    {
+      id: 'm4_s3',
+      tipo: 'mochila',
+      fracionaria: true,
+      capacidade: 50,
+      itens: [
+        [10, 60],
+        [20, 100],
+        [30, 120],
+      ],
+      exige: 240,
+    },
+    {
+      id: 'm4_s4',
+      tipo: 'mochila',
+      fracionaria: false,
+      capacidade: 50,
+      itens: [
+        [10, 60],
+        [20, 100],
+        [30, 120],
+      ],
+      exige: 220,
+    },
+    {
+      id: 'm4_s5',
+      tipo: 'mochila',
+      fracionaria: false,
+      capacidade: 15,
+      // Guloso por valor/peso pega o 9 (razão 3) e depois só cabem os leves: 35. O ótimo é 8 + 7 = 43.
+      itens: [
+        [9, 27],
+        [8, 23],
+        [7, 20],
+        [4, 6],
+        [2, 2],
+      ],
+      exige: 'otimo',
+    },
+  ],
+  /** Mochila fracionária: cada ↑/↓ despeja ou devolve esta quantidade (unidades de peso). */
+  passoFracionario: 5,
+  /** Masmorra 3 precisa estar concluída para a porta 4 da vila abrir. */
+  requisito: 'm3_s6',
+} as const;
+
+/** Overlays do balcão e da mochila (Masmorra 4). */
+export const MERCADO_VISUAL = {
+  /** Intervalo entre os passos animados da Bússola (ms). */
+  passoBussola: 450,
+  linhaStatusY: 90,
+  moedas: { y: 200, raio: 32, espaco: 96, cor: 0xf4c430, corBorda: 0x8d5524, corCursor: 0x2ec4b6 },
+  dadasY: 290,
+  botaoY: 400,
+  mochila: {
+    barraY: 125,
+    barraLargura: 400,
+    barraAltura: 14,
+    itensY: 170,
+    linhaItem: 46,
+    larguraBarraItem: 160,
+    xBarraItem: 600,
+    corCheio: 0x2ec4b6,
+    corVazio: 0x2a2438,
+  },
+} as const;
+
 /** Oficina (Masmorra 3) no mundo e nos overlays da alavanca e do mostrador. */
 export const OFICINA_VISUAL = {
   /** Engrenagem carregada: altura acima do centro do herói, em pixels de mundo. */

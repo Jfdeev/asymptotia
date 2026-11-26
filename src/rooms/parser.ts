@@ -67,7 +67,7 @@ function criarEntidade(
   if (tipo === 'porta' && destino === undefined) {
     throw new ErroMapa(def.id, `porta '${simbolo}' em (${col}, ${lin}) sem destino`);
   }
-  if ((tipo === 'npc' || tipo === 'placa') && fala === undefined) {
+  if ((tipo === 'npc' || tipo === 'placa' || tipo === 'mercador') && fala === undefined) {
     throw new ErroMapa(def.id, `${tipo} '${simbolo}' em (${col}, ${lin}) sem fala`);
   }
   return { tipo, simbolo, col, lin, destino, fala };

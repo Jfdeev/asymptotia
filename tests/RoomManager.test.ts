@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MASMORRA_1, MASMORRA_2, MASMORRA_3 } from '../src/config';
+import { INTERACAO, MASMORRA_1, MASMORRA_2, MASMORRA_3, MASMORRA_4, TILE } from '../src/config';
 import { FALAS } from '../src/data/dialogos';
 import { carregarSala, pontoDeEntrada } from '../src/rooms/parser';
 import { existeSala, obterSala, SALA_INICIAL, todasAsSalas } from '../src/systems/RoomManager';
@@ -47,6 +47,29 @@ describe('RoomManager', () => {
         ...(def.dica ? [def.dica] : []),
       ];
       for (const chave of chaves) expect(FALAS[chave]).toBeDefined();
+    });
+
+    it('todo objeto tem uma célula livre onde é o alvo mais próximo, sem empate', () => {
+      // Regra do prompt: pilares só disputam entre si (tecla J); o resto disputa o E, portas incluídas.
+      const centro = (c: { col: number; lin: number }) => ({
+        x: c.col * TILE.tamanho + TILE.tamanho / 2,
+        y: c.lin * TILE.tamanho + TILE.tamanho / 2,
+      });
+      const livres = sala.tiles.flatMap((linha, lin) =>
+        linha.flatMap((t, col) =>
+          t === 'chao' && !sala.entidades.some((e) => e.col === col && e.lin === lin) ? [{ col, lin }] : [],
+        ),
+      );
+      for (const alvo of sala.entidades) {
+        const rivais = sala.entidades.filter((e) => (e.tipo === 'pilar') === (alvo.tipo === 'pilar'));
+        const alcancavel = livres.some((cel) => {
+          const h = centro(cel);
+          const dist = (e: { col: number; lin: number }) => Math.hypot(centro(e).x - h.x, centro(e).y - h.y);
+          const d = dist(alvo);
+          return d <= INTERACAO.raio && rivais.every((o) => o === alvo || dist(o) > d);
+        });
+        expect(alcancavel, `${alvo.tipo} '${alvo.simbolo}' em (${alvo.col}, ${alvo.lin})`).toBe(true);
+      }
     });
 
     it('a porta de saída do puzzle existe no mapa', () => {
@@ -132,8 +155,8 @@ describe('RoomManager', () => {
     const vila = obterSala('vila');
     const porta2 = carregarSala(vila).entidades.find((e) => e.tipo === 'porta' && e.destino === 'm2_s1');
     expect(porta2).toBeDefined();
-    expect(vila.trancas).toEqual({ [porta2!.simbolo]: 'm1_s4', '3': 'm2_s4' });
-    expect(vila.selos).toEqual({ '1': 'm1_s4', '2': 'm2_s4', '3': 'm3_s6' });
+    expect(vila.trancas).toEqual({ [porta2!.simbolo]: 'm1_s4', '3': 'm2_s4', '4': 'm3_s6' });
+    expect(vila.selos).toEqual({ '1': 'm1_s4', '2': 'm2_s4', '3': 'm3_s6', '4': 'm4_s5' });
     for (const salaId of [...Object.values(vila.trancas!), ...Object.values(vila.selos!)]) {
       expect(existeSala(salaId)).toBe(true);
     }
@@ -149,11 +172,23 @@ describe('RoomManager', () => {
     expect(MASMORRA_3.salas.slice(0, 5).every((s) => obterSala(s.id).recurso === undefined)).toBe(true);
   });
 
-  it('a porta 3 da vila leva à masmorra 3 e as portas a leste ficam separadas por 2+ linhas', () => {
+  it('as portas a leste da vila levam às masmorras em ordem, separadas por 2+ linhas', () => {
     const portas = carregarSala(obterSala('vila'))
       .entidades.filter((e) => e.tipo === 'porta')
       .sort((a, b) => a.lin - b.lin);
-    expect(portas.map((p) => p.destino)).toEqual(['m1_s1', 'm2_s1', 'm3_s1']);
+    expect(portas.map((p) => p.destino)).toEqual(['m1_s1', 'm2_s1', 'm3_s1', 'm4_s1']);
     for (let i = 1; i < portas.length; i++) expect(portas[i].lin - portas[i - 1].lin).toBeGreaterThanOrEqual(3);
+  });
+
+  it('as salas da masmorra 4 estão encadeadas; o Mercador da 4.1 dá a Bússola uma vez', () => {
+    const ids = ['vila', ...MASMORRA_4.salas.map((s) => s.id), 'vila'];
+    for (let i = 1; i < ids.length - 1; i++) {
+      expect(obterSala(ids[i]).destinos).toEqual({ V: ids[i - 1], D: ids[i + 1] });
+    }
+    const s1 = obterSala('m4_s1');
+    const mercador = carregarSala(s1).entidades.find((e) => e.tipo === 'mercador')!;
+    expect(s1.concedeAoFalar?.[mercador.simbolo]).toEqual({ item: 'bussola', falaDepois: 'mercador_de_novo' });
+    expect(FALAS[s1.concedeAoFalar![mercador.simbolo].falaDepois]).toBeDefined();
+    expect(MASMORRA_4.salas.every((s) => obterSala(s.id).recurso === undefined)).toBe(true);
   });
 });

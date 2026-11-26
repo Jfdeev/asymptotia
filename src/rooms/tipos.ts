@@ -1,4 +1,5 @@
 import type { ChaveFala } from '../data/dialogos';
+import type { Item as ItemDaMochila } from '../logic/guloso';
 import type { Exigencia, Mecanismo, TipoEngrenagem } from '../logic/lacos';
 import type { Item } from '../systems/progresso';
 
@@ -14,7 +15,10 @@ export type TipoEntidade =
   | 'encaixe'
   | 'pedestal'
   | 'alavanca'
-  | 'mostrador';
+  | 'mostrador'
+  | 'balcao'
+  | 'mochila'
+  | 'mercador';
 /** O que um caractere do mapa ASCII pode significar. */
 export type Simbolo = TipoTile | TipoEntidade | 'spawn';
 
@@ -38,7 +42,9 @@ export interface DefinicaoSala {
   /** Recurso limitado da sala (ausente na vila). */
   readonly recurso?: { readonly tipo: TipoRecurso; readonly maximo: number };
   /** Quebra-cabeça da sala; baús ou pilares do mapa entram no puzzle da esquerda para a direita. */
-  readonly puzzle?: PuzzleBusca | PuzzleOrdenacao | PuzzleLacos | PuzzlePrevisao;
+  readonly puzzle?: PuzzleBusca | PuzzleOrdenacao | PuzzleLacos | PuzzlePrevisao | PuzzleTroco | PuzzleMochila;
+  /** NPCs que entregam um item ao fim da primeira conversa; depois dizem `falaDepois`. */
+  readonly concedeAoFalar?: Readonly<Record<string, { readonly item: Item; readonly falaDepois: ChaveFala }>>;
   /** Portas que só abrem depois que a sala indicada for concluída (caractere → id da sala). */
   readonly trancas?: Readonly<Record<string, string>>;
   /** Portas que exibem um selo quando a sala indicada (o fim da masmorra) for concluída. */
@@ -88,6 +94,24 @@ export interface PuzzlePrevisao {
   readonly tipo: 'previsao';
   readonly oculto: Mecanismo;
   readonly n: number;
+  readonly saida: string;
+}
+
+/** Salas 4.1–4.2: dar o troco com o menor número de moedas. */
+export interface PuzzleTroco {
+  readonly tipo: 'troco';
+  readonly moedas: readonly number[];
+  readonly valor: number;
+  readonly saida: string;
+}
+
+/** Salas 4.3–4.5: encher a mochila sem passar da capacidade, com valor ≥ exigido. */
+export interface PuzzleMochila {
+  readonly tipo: 'mochila';
+  readonly itens: readonly ItemDaMochila[];
+  readonly capacidade: number;
+  readonly fracionaria: boolean;
+  readonly exigido: number;
   readonly saida: string;
 }
 

@@ -20,6 +20,7 @@ import { ResourceMeter } from '../systems/ResourceMeter';
 import { obterSala } from '../systems/RoomManager';
 import { CENAS, type DadosHud, type DadosOverlay, type DadosSala, REGISTRO_HUD, REGISTRO_INTROS } from './chaves';
 import { ControladorBusca } from './ControladorBusca';
+import { ControladorMercado } from './ControladorMercado';
 import { ControladorOficina } from './ControladorOficina';
 import { ControladorOrdenacao } from './ControladorOrdenacao';
 import { ControladorPrevisao } from './ControladorPrevisao';
@@ -40,6 +41,9 @@ const TEXTURA_ENTIDADE: Record<TipoEntidade, string> = {
   pedestal: TEXTURAS.pedestal,
   alavanca: TEXTURAS.alavanca,
   mostrador: TEXTURAS.mostrador,
+  balcao: TEXTURAS.balcao,
+  mochila: TEXTURAS.mochila,
+  mercador: TEXTURAS.mercador,
 };
 
 /** Fala da porta de saída enquanto o puzzle da sala não foi resolvido. */
@@ -48,16 +52,19 @@ const FALA_DA_SAIDA: Record<NonNullable<DefinicaoSala['puzzle']>['tipo'], ChaveF
   ordenacao: 'porta_trancada_pilares',
   lacos: 'porta_trancada_mecanismo',
   previsao: 'porta_trancada_mecanismo',
+  troco: 'porta_trancada_mercado',
+  mochila: 'porta_trancada_mercado',
 };
 
 /** Itens mostrados na HUD, na ordem em que são ganhos. */
-const ITENS_NA_HUD: readonly Item[] = ['lanterna', 'espada', 'engrenagemMestra'];
+const ITENS_NA_HUD: readonly Item[] = ['lanterna', 'espada', 'engrenagemMestra', 'bussola'];
 
 /** Fala do Sábio ao ganhar cada item. */
 const FALA_DO_ITEM: Partial<Record<Item, ChaveFala>> = {
   lanterna: 'lanterna_ganha',
   espada: 'espada_ganha',
   engrenagemMestra: 'engrenagemMestra_ganha',
+  bussola: 'bussola_ganha',
 };
 
 interface ObjetoInterativo {
@@ -88,6 +95,7 @@ export class RoomScene extends Phaser.Scene {
   private ordenacao: ControladorOrdenacao | null = null;
   private oficina: ControladorOficina | null = null;
   private previsao: ControladorPrevisao | null = null;
+  private mercado: ControladorMercado | null = null;
   private saidaTrancada: ObjetoInterativo | null = null;
   /** Portas da vila seladas até a masmorra anterior ser vencida. */
   private portasSeladas: ObjetoInterativo[] = [];
@@ -107,6 +115,7 @@ export class RoomScene extends Phaser.Scene {
     this.ordenacao = null;
     this.oficina = null;
     this.previsao = null;
+    this.mercado = null;
     this.saidaTrancada = null;
     this.portasSeladas = [];
     this.encerrada = false;
@@ -259,7 +268,15 @@ export class RoomScene extends Phaser.Scene {
 
     const aoGastarRecurso = () => this.publicarHud();
     const aoFalhar = (fala: Fala) => this.falhar(fala);
-    // Salas de laços (3.1–3.5) não têm recurso; as demais sim.
+    // Salas de laços (3.1–3.5) e do mercado (4.x) não têm recurso; as demais sim.
+    if (puzzle.tipo === 'troco' || puzzle.tipo === 'mochila') {
+      this.mercado = new ControladorMercado(puzzle, nome, () => possui(progressoAtual.valor, 'bussola'), {
+        aoConcluir: (relatorio) => this.concluir(relatorio),
+        aoFalhar,
+        aoAvisar: (fala) => this.abrirDialogo(fala),
+      });
+      return;
+    }
     if (puzzle.tipo === 'lacos') {
       const vagas = this.objetos
         .filter((o) => o.entidade.tipo === 'encaixe' || o.entidade.tipo === 'pedestal')
@@ -400,6 +417,19 @@ export class RoomScene extends Phaser.Scene {
       case 'placa':
         this.abrirDialogo(FALAS[entidade.fala!]);
         return;
+      case 'mercador':
+        this.falarComQuemConcede(entidade);
+        return;
+      case 'balcao': {
+        const dados = this.mercado?.dadosDoBalcao(CENAS.sala);
+        if (dados) this.abrirOverlay(CENAS.balcao, dados);
+        return;
+      }
+      case 'mochila': {
+        const dados = this.mercado?.dadosDaMochila(CENAS.sala);
+        if (dados) this.abrirOverlay(CENAS.mochila, dados);
+        return;
+      }
       case 'balanca':
       case 'fusao':
         if (this.ordenacao) {
@@ -428,6 +458,28 @@ export class RoomScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * NPC que entrega um item (o Mercador e a Bússola): na primeira conversa, a fala e depois o item;
+   * nas seguintes, só a fala de "já te dei".
+   */
+  private falarComQuemConcede(entidade: Entidade): void {
+    const concessao = this.def.concedeAoFalar?.[entidade.simbolo];
+    if (!concessao) {
+      this.abrirDialogo(FALAS[entidade.fala!]);
+      return;
+    }
+    if (possui(progressoAtual.valor, concessao.item)) {
+      this.abrirDialogo(FALAS[concessao.falaDepois]);
+      return;
+    }
+    this.abrirDialogo(FALAS[entidade.fala!], () => {
+      progressoAtual.atualizar((p) => concederItem(p, concessao.item));
+      this.publicarHud();
+      const falaItem = FALA_DO_ITEM[concessao.item];
+      if (falaItem) this.abrirDialogo(FALAS[falaItem]);
+    });
+  }
+
   private abrirBauComum(alvo: ObjetoInterativo): void {
     alvo.aberto = true;
     alvo.imagem.setTexture(TEXTURAS.bauAberto);
@@ -441,7 +493,7 @@ export class RoomScene extends Phaser.Scene {
     const { concedeItem, id } = this.def;
     const ganhouItem = concedeItem !== undefined && !possui(progressoAtual.valor, concedeItem);
     progressoAtual.atualizar((p) => {
-      const concluido = registrarConclusao(p, id, relatorio.marca, relatorio.classes);
+      const concluido = registrarConclusao(p, id, relatorio.marca, relatorio.classes, relatorio.marcaMaiorEMelhor);
       return concedeItem ? concederItem(concluido, concedeItem) : concluido;
     });
     this.publicarHud();

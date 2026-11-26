@@ -1,4 +1,4 @@
-import { MASMORRA_2, MASMORRA_3 } from '../config';
+import { MASMORRA_2, MASMORRA_3, MASMORRA_4 } from '../config';
 import { TEXTOS } from '../data/dialogos';
 import type { DefinicaoSala } from './tipos';
 
@@ -9,16 +9,16 @@ export const vila: DefinicaoSala = {
   mapa: [
     '################################',
     '#..............................#',
-    '#..#######.....................#',
-    '#..#.....#.....................1',
-    '#..#..S..#.........k...........#',
+    '#..#######.....................1',
     '#..#.....#.....................#',
+    '#..#..S..#.........k...........#',
+    '#..#.....#.....................2',
     '#..###.###.....................#',
-    '#..............................2',
-    '#....P..m.....i...C............#',
+    '#..............................#',
+    '#....P..m.....i...C............3',
     '#..............................#',
     '#..............................#',
-    '#..............................3',
+    '#..............................4',
     '#..............................#',
     '################################',
   ],
@@ -34,11 +34,12 @@ export const vila: DefinicaoSala = {
     '1': 'porta',
     '2': 'porta',
     '3': 'porta',
+    '4': 'porta',
   },
   // As portas a leste, de cima para baixo, levam às masmorras na ordem em que abrem.
-  destinos: { '1': 'm1_s1', '2': 'm2_s1', '3': 'm3_s1' },
-  trancas: { '2': MASMORRA_2.requisito, '3': MASMORRA_3.requisito },
-  selos: { '1': MASMORRA_2.requisito, '2': MASMORRA_3.requisito, '3': MASMORRA_3.salaDaEngrenagem },
+  destinos: { '1': 'm1_s1', '2': 'm2_s1', '3': 'm3_s1', '4': 'm4_s1' },
+  trancas: { '2': MASMORRA_2.requisito, '3': MASMORRA_3.requisito, '4': MASMORRA_4.requisito },
+  selos: { '1': MASMORRA_2.requisito, '2': MASMORRA_3.requisito, '3': MASMORRA_4.requisito, '4': 'm4_s5' },
   falas: {
     S: 'sabio_intro',
     m: 'placa_movimento',

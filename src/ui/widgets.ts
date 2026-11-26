@@ -86,3 +86,22 @@ export function criarMenu(cena: Phaser.Scene, x: number, y: number, opcoes: read
   for (const tecla of ['DOWN', 'S']) teclado.on(`keydown-${tecla}`, mover(1));
   for (const tecla of ['ENTER', 'E', 'SPACE']) teclado.on(`keydown-${tecla}`, confirmar);
 }
+
+/** Texto clicável com borda (ex.: [Seguir a Bússola]); destaca ao passar o mouse. */
+export function criarBotao(
+  cena: Phaser.Scene,
+  x: number,
+  y: number,
+  rotulo: string,
+  acao: () => void,
+): Phaser.GameObjects.Text {
+  const botao = criarTexto(cena, x, y, rotulo, HUD.fonte.media, CORES_UI.destaque)
+    .setOrigin(0.5)
+    .setPadding(10, 6, 10, 6)
+    .setBackgroundColor('#2a2438')
+    .setInteractive({ useHandCursor: true });
+  botao.on('pointerover', () => botao.setColor(CORES_UI.texto));
+  botao.on('pointerout', () => botao.setColor(CORES_UI.destaque));
+  botao.on('pointerdown', acao);
+  return botao;
+}

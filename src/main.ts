@@ -6,6 +6,8 @@ import { DialogScene } from './scenes/DialogScene';
 import { GrimorioScene } from './scenes/GrimorioScene';
 import { PauseScene } from './scenes/PauseScene';
 import { PuzzleOverlayAlavanca } from './scenes/PuzzleOverlayAlavanca';
+import { PuzzleOverlayBalcao } from './scenes/PuzzleOverlayBalcao';
+import { PuzzleOverlayMochila } from './scenes/PuzzleOverlayMochila';
 import { PuzzleOverlayMostrador } from './scenes/PuzzleOverlayMostrador';
 import { PuzzleOverlayPilares } from './scenes/PuzzleOverlayPilares';
 import { RoomScene } from './scenes/RoomScene';
@@ -37,6 +39,8 @@ new Phaser.Game({
     PuzzleOverlayPilares,
     PuzzleOverlayAlavanca,
     PuzzleOverlayMostrador,
+    PuzzleOverlayBalcao,
+    PuzzleOverlayMochila,
     GrimorioScene,
     DialogScene,
     PauseScene,
