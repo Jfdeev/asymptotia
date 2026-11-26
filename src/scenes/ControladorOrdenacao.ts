@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { CAMADAS, PILARES_VISUAL, TILE } from '../config';
 import { type Fala, FALAS, letraDoPilar } from '../data/dialogos';
-import { desfechoAoConfirmar, Fileira } from '../logic/ordenacao';
+import { desfechoAoConfirmar, Fileira, provaImpossivel } from '../logic/ordenacao';
 import type { PuzzleOrdenacao } from '../rooms/tipos';
+import type { OperacaoFileira } from '../systems/planos';
 import { falaFalhaEnergia, falaFalhaOrdem } from '../systems/relatorios';
 import type { ResourceMeter } from '../systems/ResourceMeter';
 import { CORES_UI, criarTexto } from '../ui/widgets';
@@ -67,6 +68,46 @@ export class ControladorOrdenacao {
       aoGastar: () => this.eventos.aoGastarRecurso(),
       aoFechar: (desfecho) => this.tratar(desfecho),
     };
+  }
+
+  /**
+   * Modo Apresentação: repete as operações gravadas na fileira real, gastando energia a cada
+   * comparação. Sem energia, a sala falha como falharia para o jogador; no fim, confirma.
+   */
+  executarOps(ops: readonly OperacaoFileira[], atrasoMs: number, aoTerminar: () => void): void {
+    const f = this.fileira;
+    let k = 0;
+    const encerrar = (desfecho: DesfechoAltar) => {
+      aoTerminar();
+      this.tratar(desfecho);
+    };
+    const passo = () => {
+      if (k >= ops.length) {
+        encerrar('confirmar');
+        return;
+      }
+      const o = ops[k++];
+      if (o.op === 'comparar' || o.op === 'compararFrentes') {
+        if (!this.energia.consumir()) {
+          encerrar('semEnergia');
+          return;
+        }
+        this.eventos.aoGastarRecurso();
+      }
+      if (o.op === 'comparar') f.comparar(o.i, o.j);
+      else if (o.op === 'trocar') f.trocar(o.i);
+      else if (o.op === 'dividir') f.dividir(o.i);
+      else if (o.op === 'iniciarFusao') f.iniciarFusao(o.k);
+      else if (o.op === 'compararFrentes') f.compararFrentes();
+      else f.escolher(o.lado);
+      if (!f.fusaoAtual) this.redesenhar();
+      if (provaImpossivel(f, this.puzzle.exigeProva, this.energia.vazio)) {
+        encerrar('semEnergia');
+        return;
+      }
+      this.cena.time.delayedCall(atrasoMs, passo);
+    };
+    passo();
   }
 
   private tratar(desfecho: DesfechoAltar): void {

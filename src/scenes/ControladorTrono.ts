@@ -40,13 +40,14 @@ export class ControladorTrono {
     private readonly heroi: Phaser.Physics.Arcade.Image,
     private readonly temBussola: () => boolean,
     private readonly eventos: EventosTrono,
+    faseInicial = 0,
   ) {
     const t = emPixels(TRONO.trono);
     cena.add.image(t.x, t.y, TEXTURAS.trono).setDepth(CAMADAS.chao + 0.5);
     const rei = emPixels(TRONO_VISUAL.rei);
     cena.add.image(rei.x, rei.y, TEXTURAS.rei).setDepth(CAMADAS.objetos);
     this.seta = cena.add.graphics().setDepth(CAMADAS.prompt);
-    this.iniciarFase(0);
+    this.iniciarFase(faseInicial);
   }
 
   get numeroDaFase(): number {
@@ -71,6 +72,26 @@ export class ControladorTrono {
     this.heroi.body!.reset(t.x, t.y);
     this.bloqueado = false;
     this.eventos.aoMudar();
+  }
+
+  /**
+   * Modo Apresentação: leva o herói a cada cristal da ordem (um salto por passo, sem roçar
+   * outros cristais pelo caminho) e de volta ao trono; os toques contam como os do jogador.
+   */
+  executarOrdem(ordem: readonly number[], atrasoMs: number, aoTerminar: () => void): void {
+    const { pontos } = this.puzzle.fases[this.fase];
+    const sequencia = [...ordem, 0];
+    let k = 0;
+    const passo = () => {
+      if (k >= sequencia.length || this.bloqueado) {
+        aoTerminar();
+        return;
+      }
+      const { x, y } = emPixels(pontos[sequencia[k++]]);
+      this.heroi.body!.reset(x, y);
+      this.cena.time.delayedCall(atrasoMs, passo);
+    };
+    passo();
   }
 
   /** A cada quadro: toques em cristais e no trono, e a seta da Bússola. */

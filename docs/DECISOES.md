@@ -103,3 +103,17 @@ Registro das escolhas feitas onde a spec estava ambígua ou onde o ambiente exig
 | 70 | Estatísticas do final: soma das melhores marcas de cada masmorra (aberturas da Cripta, comparações do Templo, voltas para n = 64 do Relojoeiro sem o Relógio Selado) e a distância da rota final; masmorras sem marca mostram "—". | Vêm do save, sem campo novo; o "—" cobre o pulo de salas do Modo Apresentação (M6). |
 | 71 | O gráfico em escala log mostra no máximo 7 marcas no eixo y, e o rótulo do ponto vai para a esquerda quando não cabe à direita. | k! passa de 10¹²; com uma marca por potência de 10 o eixo ficava ilegível. |
 
+## M6 — Polimento e entrega
+
+| # | Decisão | Motivo |
+|---|---|---|
+| 72 | O Modo Apresentação é um menu no **F2**, dentro das salas (inclusive a vila): revelar a solução, mostrar a ingênua falhando, ir para qualquer sala (o Trono por fase) e sair do modo. No título não há F2: basta entrar no jogo e apertar F2 na vila. | Um só menu cobre os três pontos da seção 9 sem atalhos extras. |
+| 73 | Os planos (ótimo e ingênuo) são dados puros em `systems/planos.ts` e os controladores os reproduzem pelas **mesmas regras** do jogador (abrir baú, comparar gastando energia, E nas vagas, moedas, mochila, toques nos cristais). Um teste executa cada plano pelas regras das portas: o ótimo vence em todas as salas e o ingênuo falha onde existe. | "Cada sala: estratégia ingênua falha quando deve, a eficiente passa" (seção 13). |
+| 74 | Só há ingênua onde ela falha: 1.2, 1.3 (linear), 2.3 (Insertion), 2.4 (Merge Sort), 4.2, 4.4, 4.5 (Bússola) e fases 1–2 do chefe (vizinho mais próximo). Não há em 1.1, 2.1, 2.2, 4.1, 4.3 (a ingênua passa), na Sala do Caos (a linear já é o ótimo), nas salas de laços e no Relógio Selado (não existe uma estratégia "ingênua" de montar). Na fase 3 do chefe a ingênua é a própria força bruta, mostrada pelo Rei. | Mostrar uma "ingênua" que vence confundiria a lição. |
+| 75 | O intervalo entre os passos animados é o orçamento (18 s) dividido pelos passos, entre 60 e 500 ms; um teste garante que cada demonstração (passos + folga para diálogos e relatório) fica abaixo de 30 s. No jogo, a mais longa (Merge Sort na 2.3) levou ~20 s. | "Demonstrar qualquer sala em menos de 30 s" (seção 13). |
+| 76 | Durante um plano a entrada do jogador fica bloqueada. Na revelação dos laços, o plano para com a alavanca aberta (E para seguir); no chefe, o herói salta de cristal em cristal (sem andar por entre outros cristais). | Uma tecla no meio mudaria o resultado; saltar evita toques fora de hora. |
+| 77 | Pular para uma sala concede os itens das salas anteriores (Lanterna, Espada, Engrenagem Mestra, Bússola), sem marcar salas como concluídas. Com o modo ligado, vencer uma sala **não grava** marcas nem conclusões; só o item da sala, para a demo seguir. | A demo não deve inflar as estatísticas do final nem abrir portas da vila por engano. |
+| 78 | Pular para a fase 3 do chefe pula a fala de entrada e mostra a fala do Rei e o overlay da força bruta, como no jogo normal. | O roteiro da demo pede "chefe fase 3 com o botão de força bruta". |
+| 79 | Polimento: fade da câmera ao entrar e sair das salas (com trava contra troca dupla), tochas tremulando nas salas de busca e engrenagens encaixadas girando devagar; a porta já piscava ao destrancar. | As três animações citadas no M6, com números em `config.ts`. |
+| 80 | **Sons e inimigos não foram feitos.** | A spec marca os dois como opcionais; o tempo foi para o Modo Apresentação e a verificação das salas. |
+

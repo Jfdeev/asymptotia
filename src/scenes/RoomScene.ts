@@ -18,9 +18,20 @@ import {
   relatorioTrono,
 } from '../systems/relatorios';
 import { ResourceMeter } from '../systems/ResourceMeter';
-import { obterSala } from '../systems/RoomManager';
-import { CENAS, type DadosHud, type DadosOverlay, type DadosSala, REGISTRO_HUD, REGISTRO_INTROS } from './chaves';
+import { obterSala, todasAsSalas } from '../systems/RoomManager';
+import { destinosDemo, progressoParaDemo } from '../systems/apresentacao';
+import { atrasoDoPasso, type Plano, planosDaSala, passosDoPlano } from '../systems/planos';
+import {
+  CENAS,
+  type DadosHud,
+  type DadosOverlay,
+  type DadosSala,
+  REGISTRO_APRESENTACAO,
+  REGISTRO_HUD,
+  REGISTRO_INTROS,
+} from './chaves';
 import { ControladorBusca } from './ControladorBusca';
+import type { DadosApresentacao, EscolhaApresentacao } from './ApresentacaoScene';
 import { ControladorMercado } from './ControladorMercado';
 import { ControladorOficina } from './ControladorOficina';
 import { ControladorOrdenacao } from './ControladorOrdenacao';
@@ -79,7 +90,7 @@ interface ObjetoInterativo {
 }
 
 type Teclas = Record<
-  'cima' | 'baixo' | 'esquerda' | 'direita' | 'w' | 'a' | 's' | 'd' | 'e' | 'espaco' | 'r' | 'esc' | 'g' | 'j',
+  'cima' | 'baixo' | 'esquerda' | 'direita' | 'w' | 'a' | 's' | 'd' | 'e' | 'espaco' | 'r' | 'esc' | 'g' | 'j' | 'f2',
   Phaser.Input.Keyboard.Key
 >;
 
@@ -106,6 +117,10 @@ export class RoomScene extends Phaser.Scene {
   private portasSeladas: ObjetoInterativo[] = [];
   /** Sala encerrada (falhou): o herói não se move até reiniciar. */
   private encerrada = false;
+  /** Modo Apresentação executando um plano: a entrada do jogador fica bloqueada. */
+  private demoRodando = false;
+  /** Fade de saída em andamento: evita duas trocas de sala seguidas. */
+  private transicionando = false;
   private larguraMapa = 0;
 
   constructor() {
@@ -125,6 +140,8 @@ export class RoomScene extends Phaser.Scene {
     this.saidaTrancada = null;
     this.portasSeladas = [];
     this.encerrada = false;
+    this.demoRodando = false;
+    this.transicionando = false;
   }
 
   create(): void {
@@ -187,14 +204,22 @@ export class RoomScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.RESUME, descartarTeclas),
     );
 
+    this.cameras.main.fadeIn(SALA_VISUAL.duracaoFade);
     this.mostrarIntroducao();
   }
 
   override update(): void {
     const t = this.teclas;
     const JustDown = Phaser.Input.Keyboard.JustDown;
-    if (this.encerrada) {
+    if (this.encerrada || this.transicionando) {
       this.heroi.setVelocity(0, 0);
+      return;
+    }
+    if (this.demoRodando) {
+      // O plano move o herói; os toques do Trono continuam valendo.
+      this.heroi.setVelocity(0, 0);
+      this.oficina?.acompanharHeroi();
+      this.trono?.atualizar();
       return;
     }
 
@@ -224,6 +249,8 @@ export class RoomScene extends Phaser.Scene {
       this.reiniciar();
     } else if (JustDown(t.g)) {
       this.abrirOverlay(CENAS.grimorio, { retorno: CENAS.sala, modo: 'indice' } satisfies DadosGrimorio);
+    } else if (JustDown(t.f2)) {
+      this.abrirMenuApresentacao();
     } else if (JustDown(t.esc)) {
       this.abrirOverlay(CENAS.pausa, { retorno: CENAS.sala, salaId: this.def.id } satisfies DadosPausa);
     }
@@ -256,6 +283,7 @@ export class RoomScene extends Phaser.Scene {
       r: K.R,
       esc: K.ESC,
       g: K.G,
+      f2: K.F2,
       j: K.J,
     }) as Teclas;
   }
@@ -332,6 +360,14 @@ export class RoomScene extends Phaser.Scene {
    * Relatório, a fala final e o EndScene.
    */
   private montarTrono(puzzle: PuzzleTsp): void {
+    const faseInicial = this.dados.fase ?? 0;
+    const ultima = puzzle.fases.length - 1;
+    const abrirForcaBruta = () =>
+      this.abrirOverlay(CENAS.forcaBruta, {
+        retorno: CENAS.sala,
+        pontos: puzzle.fases[ultima].pontos,
+        aoFechar: () => trono.iniciarFase(ultima),
+      } satisfies DadosForcaBruta);
     const trono = new ControladorTrono(this, puzzle, this.heroi, () => possui(progressoAtual.valor, 'bussola'), {
       aoMudar: () => this.publicarHud(),
       aoAbsorver: (fala) => this.abrirDialogo(fala, () => trono.iniciarFase(trono.numeroDaFase)),
@@ -350,15 +386,96 @@ export class RoomScene extends Phaser.Scene {
             return;
           }
           // A força bruta abre DEPOIS que o diálogo fecha e a sala é retomada.
-          this.abrirOverlay(CENAS.forcaBruta, {
-            retorno: CENAS.sala,
-            pontos: puzzle.fases[proxima].pontos,
-            aoFechar: () => trono.iniciarFase(proxima),
-          } satisfies DadosForcaBruta);
+          abrirForcaBruta();
         });
       },
-    });
+    }, faseInicial);
     this.trono = trono;
+    // Modo Apresentação pulando direto para a última fase: o Rei se gaba e mostra a força bruta.
+    if (faseInicial === ultima) {
+      this.events.once(Phaser.Scenes.Events.POST_UPDATE, () => this.abrirDialogo(FALAS.rei_fase3, abrirForcaBruta));
+    }
+  }
+
+  /** F2: menu do Modo Apresentação (revelar, ingênua, pular de sala, sair). */
+  private abrirMenuApresentacao(): void {
+    const fase = this.trono?.numeroDaFase ?? 0;
+    const planos = planosDaSala(this.def, fase);
+    const salas = todasAsSalas();
+    const destinos = destinosDemo(salas).map((d) => ({
+      destino: d,
+      rotulo: d.fase === undefined ? obterSala(d.salaId).nome : TEXTOS.apresentacao.fase(obterSala(d.salaId).nome, d.fase + 1),
+    }));
+    this.abrirOverlay(CENAS.apresentacao, {
+      retorno: CENAS.sala,
+      podeRevelar: planos !== null && !this.encerrada,
+      podeIngenua: planos?.ingenuo != null && !this.encerrada,
+      destinos,
+      aoFechar: (escolha) => this.tratarEscolha(escolha),
+    } satisfies DadosApresentacao);
+  }
+
+  private tratarEscolha(escolha: EscolhaApresentacao | null): void {
+    if (!escolha) return;
+    this.registry.set(REGISTRO_APRESENTACAO, escolha.tipo !== 'sair');
+    const planos = planosDaSala(this.def, this.trono?.numeroDaFase ?? 0);
+    switch (escolha.tipo) {
+      case 'sair':
+        return;
+      case 'ir': {
+        const { salaId, fase } = escolha.destino;
+        progressoAtual.atualizar((p) => progressoParaDemo(p, todasAsSalas(), salaId));
+        this.trocarDeSala({ salaId, fase });
+        return;
+      }
+      case 'revelar':
+        if (planos) this.executarPlano(planos.otimo);
+        return;
+      case 'ingenua':
+        if (planos?.ingenuo) this.executarPlano(planos.ingenuo);
+    }
+  }
+
+  /** Reproduz um plano pelas regras da sala, com animação; a entrada fica bloqueada até ele acabar. */
+  private executarPlano(plano: Plano): void {
+    const atraso = atrasoDoPasso(passosDoPlano(plano, this.def));
+    const fim = () => {
+      this.demoRodando = false;
+    };
+    this.demoRodando = true;
+    this.prompt.setVisible(false);
+    switch (plano.tipo) {
+      case 'busca':
+        this.busca?.executarPolitica(plano.politica, atraso, fim);
+        return;
+      case 'ordenacao':
+        this.ordenacao?.executarOps(plano.ops, atraso, fim);
+        return;
+      case 'lacos':
+        this.oficina?.executarUsos(plano.usos, atraso, () => {
+          fim();
+          if (this.oficina) this.abrirOverlay(CENAS.alavanca, this.oficina.dadosDaAlavanca(CENAS.sala));
+        });
+        return;
+      case 'previsao':
+        fim();
+        this.previsao?.revelar(plano.palpite);
+        return;
+      case 'troco': {
+        fim();
+        const dados = this.mercado?.dadosDoBalcao(CENAS.sala, { moedas: plano.moedas, atrasoMs: atraso });
+        if (dados) this.abrirOverlay(CENAS.balcao, dados);
+        return;
+      }
+      case 'mochila': {
+        fim();
+        const dados = this.mercado?.dadosDaMochila(CENAS.sala, { quantidades: plano.quantidades, atrasoMs: atraso });
+        if (dados) this.abrirOverlay(CENAS.mochila, dados);
+        return;
+      }
+      case 'tsp':
+        this.trono?.executarOrdem(plano.ordem, atraso, fim);
+    }
   }
 
   private irParaOFinal(): void {
@@ -399,7 +516,8 @@ export class RoomScene extends Phaser.Scene {
   private mostrarIntroducao(): void {
     const { falaEntrada } = this.def;
     const vistas: Set<string> = this.registry.get(REGISTRO_INTROS) ?? new Set<string>();
-    if (!falaEntrada || vistas.has(this.def.id) || concluiu(progressoAtual.valor, this.def.id)) return;
+    const pulouParaFase = (this.dados.fase ?? 0) > 0;
+    if (!falaEntrada || pulouParaFase || vistas.has(this.def.id) || concluiu(progressoAtual.valor, this.def.id)) return;
     vistas.add(this.def.id);
     this.registry.set(REGISTRO_INTROS, vistas);
     // Espera o primeiro quadro: pausar a cena dentro do create a deixaria sem desenhar.
@@ -460,7 +578,7 @@ export class RoomScene extends Phaser.Scene {
           this.abrirDialogo(FALAS.porta_selada);
           return;
         }
-        this.scene.restart({ salaId: entidade.destino!, origemId: this.def.id } satisfies DadosSala);
+        this.trocarDeSala({ salaId: entidade.destino!, origemId: this.def.id });
         return;
       case 'npc':
       case 'placa':
@@ -544,8 +662,10 @@ export class RoomScene extends Phaser.Scene {
   private concluir(relatorio: DadosRelatorio, depois?: () => void): void {
     const { concedeItem, id } = this.def;
     const ganhouItem = concedeItem !== undefined && !possui(progressoAtual.valor, concedeItem);
+    // No Modo Apresentação as marcas e conclusões não vão para o save (só o item, para seguir a demo).
+    const demo = this.registry.get(REGISTRO_APRESENTACAO) === true;
     progressoAtual.atualizar((p) => {
-      const concluido = registrarConclusao(p, id, relatorio.marca, relatorio.classes, relatorio.marcaMaiorEMelhor);
+      const concluido = demo ? p : registrarConclusao(p, id, relatorio.marca, relatorio.classes, relatorio.marcaMaiorEMelhor);
       return concedeItem ? concederItem(concluido, concedeItem) : concluido;
     });
     this.publicarHud();
@@ -608,7 +728,18 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private reiniciar(): void {
-    this.scene.restart({ salaId: this.def.id } satisfies DadosSala);
+    this.trocarDeSala({ salaId: this.def.id });
+  }
+
+  /** Troca (ou reinicia) a sala com fade; ignora pedidos repetidos durante o fade. */
+  private trocarDeSala(dados: DadosSala): void {
+    if (this.transicionando) return;
+    this.transicionando = true;
+    this.heroi.setVelocity(0, 0);
+    this.cameras.main.fadeOut(SALA_VISUAL.duracaoFade);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () =>
+      this.scene.restart(dados satisfies DadosSala),
+    );
   }
 
   private abrirDialogo(fala: Fala, aoFechar?: () => void): void {

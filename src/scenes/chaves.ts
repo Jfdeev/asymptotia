@@ -15,6 +15,7 @@ export const CENAS = {
   mochila: 'PuzzleOverlayMochila',
   forcaBruta: 'PuzzleOverlayForcaBruta',
   fim: 'EndScene',
+  apresentacao: 'ApresentacaoScene',
 } as const;
 
 /**
@@ -46,7 +47,12 @@ export interface DadosSala {
   readonly salaId: string;
   /** Sala de onde o herói veio (define o ponto de entrada). */
   readonly origemId?: string;
+  /** Trono: fase inicial (0, 1 ou 2), para o Modo Apresentação pular direto. */
+  readonly fase?: number;
 }
+
+/** Modo Apresentação ligado (boolean no registry): indicador na HUD e marcas não são gravadas. */
+export const REGISTRO_APRESENTACAO = 'modoApresentacao';
 
 /** Dados de entrada de overlays que devolvem o controle a outra cena ao fechar. */
 export interface DadosOverlay {

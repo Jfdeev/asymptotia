@@ -32,6 +32,7 @@ export const TEXTURAS = {
   mercador: 'mercador',
   trono: 'trono',
   rei: 'rei',
+  tocha: 'tocha',
   cristal: 'cristal',
 } as const;
 

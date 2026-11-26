@@ -43,6 +43,11 @@ export class ControladorPrevisao {
     };
   }
 
+  /** Modo Apresentação: confirma o palpite no mostrador, como o jogador faria. */
+  revelar(palpite: number): void {
+    this.tratar(palpite);
+  }
+
   private tratar(palpite: number): void {
     this.ultimoPalpite = palpite;
     const { oculto, n } = this.puzzle;

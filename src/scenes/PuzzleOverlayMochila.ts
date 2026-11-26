@@ -14,6 +14,8 @@ export interface DadosMochila extends DadosOverlay {
   /** Quantidades já colocadas (unidades de peso por item). */
   readonly quantidades: readonly number[];
   readonly bussola: boolean;
+  /** Modo Apresentação: põe estas quantidades item a item e confirma. */
+  readonly automatico?: { readonly quantidades: readonly number[]; readonly atrasoMs: number };
   readonly aoFechar: (quantidades: readonly number[], desfecho: DesfechoMercado) => void;
 }
 
@@ -69,6 +71,27 @@ export class PuzzleOverlayMochila extends Phaser.Scene {
     ligar(['B'], () => this.seguirBussola());
     ligar(['ESC'], () => this.fechar('sair'));
     this.desenhar();
+    if (this.dados.automatico) this.reproduzir(this.dados.automatico.quantidades, this.dados.automatico.atrasoMs);
+  }
+
+  /** Modo Apresentação: um item por passo, com a entrada bloqueada, e confirma no fim. */
+  private reproduzir(quantidades: readonly number[], atrasoMs: number): void {
+    this.animando = true;
+    this.q = this.dados.itens.map(() => 0);
+    const itens = quantidades.map((q, i) => ({ q, i })).filter((x) => x.q > 0);
+    let k = 0;
+    const passo = () => {
+      if (k >= itens.length) {
+        this.time.delayedCall(atrasoMs, () => this.fechar('confirmar'));
+        return;
+      }
+      const { q, i } = itens[k++];
+      this.cursor = i;
+      this.q[i] = q;
+      this.desenhar();
+      this.time.delayedCall(atrasoMs, passo);
+    };
+    passo();
   }
 
   private mover(delta: number): void {

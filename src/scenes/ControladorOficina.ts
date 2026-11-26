@@ -80,6 +80,23 @@ export class ControladorOficina {
     }
   }
 
+  /** Modo Apresentação: os mesmos E do jogador (pegar no pedestal, colocar no encaixe), um por passo. */
+  executarUsos(usos: readonly Vaga[], atrasoMs: number, aoTerminar: () => void): void {
+    const imagemDa = (v: Vaga) =>
+      [...this.vagas].find(([, w]) => JSON.stringify(w) === JSON.stringify(v))?.[0];
+    let k = 0;
+    const passo = () => {
+      if (k >= usos.length) {
+        aoTerminar();
+        return;
+      }
+      const imagem = imagemDa(usos[k++]);
+      if (imagem) this.usar(imagem);
+      this.cena.time.delayedCall(atrasoMs, passo);
+    };
+    passo();
+  }
+
   /** A engrenagem carregada acompanha o herói, sobre a cabeça. */
   acompanharHeroi(): void {
     this.carregada.setPosition(this.heroi.x, this.heroi.y - OFICINA_VISUAL.alturaCarregada);
@@ -118,6 +135,10 @@ export class ControladorOficina {
       }
       if (!desenho) {
         desenho = this.cena.add.image(imagem.x, imagem.y, TEXTURA_DA_ENGRENAGEM[tipo]).setDepth(CAMADAS.objetos);
+        // Engrenagens encaixadas giram devagar; as dos pedestais ficam paradas.
+        if (vaga.tipo === 'encaixe') {
+          this.cena.tweens.add({ targets: desenho, angle: 360, duration: OFICINA_VISUAL.giroEncaixeMs, repeat: -1 });
+        }
         this.desenhos.set(imagem, desenho);
       }
       desenho.setTexture(TEXTURA_DA_ENGRENAGEM[tipo]).setVisible(true);

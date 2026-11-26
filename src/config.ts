@@ -222,6 +222,20 @@ export const TRONO = {
   requisito: 'm4_s5',
 } as const;
 
+/** Modo Apresentação (F2): demonstrar qualquer sala em menos de 30 s (seção 13). */
+export const APRESENTACAO = {
+  /** Tempo máximo das jogadas animadas de um plano; o resto do limite fica para diálogos e o Grimório. */
+  orcamentoMs: 18_000,
+  /** Limite total por sala, usado no teste da seção 13. */
+  limiteMs: 30_000,
+  /** Folga estimada para diálogos, relatório e (no chefe) a força bruta. */
+  sobrecargaMs: 9_000,
+  passoMinMs: 60,
+  passoMaxMs: 500,
+  /** Itens por página no menu de salas. */
+  itensPorPagina: 12,
+} as const;
+
 /** Arena do chefe e overlay da força bruta. */
 export const TRONO_VISUAL = {
   /** Onde o Rei fica (decoração, em tiles). */
@@ -259,6 +273,8 @@ export const MERCADO_VISUAL = {
 export const OFICINA_VISUAL = {
   /** Engrenagem carregada: altura acima do centro do herói, em pixels de mundo. */
   alturaCarregada: 12,
+  /** Uma volta completa de uma engrenagem encaixada (ms). */
+  giroEncaixeMs: 3000,
   alavanca: {
     tamanhoEngrenagem: 40,
     espacoEngrenagem: 52,
@@ -286,6 +302,8 @@ export const BUSCA_VISUAL = {
   fonteRuna: 8,
   /** Luz da Lanterna Binária: círculo aditivo pulsando sobre o baú do meio. */
   lanterna: { cor: 0xfff07a, raio: 10, alfaMin: 0.25, alfaMax: 0.6, pulso: 600 },
+  /** Tochas decorativas tremulando na parede acima das pontas da fileira. */
+  tochas: { altura: 32, escalaMin: 0.85, alfaMin: 0.7, duracaoMin: 120, duracaoMax: 220 },
 } as const;
 
 /** Efeitos comuns às salas de puzzle. */
@@ -295,6 +313,8 @@ export const SALA_VISUAL = {
   duracaoEscurecer: 600,
   /** Piscada da porta de saída ao destrancar. */
   duracaoPorta: 300,
+  /** Fade da câmera ao entrar e sair de uma sala. */
+  duracaoFade: 250,
   /** Selo de masmorra concluída sobre a porta da vila. */
   /** Acima do prompt "[E] Entrar" (11 px), para não se sobreporem. */
   alturaSelo: 22,
@@ -344,6 +364,8 @@ export const GRIMORIO = {
 
 export const HUD = {
   margem: 16,
+  /** Indicador "MODO APRESENTAÇÃO": discreto (seção 9). */
+  alfaIndicador: 0.7,
   /** Painel de pseudocódigo: canto superior direito, abaixo dos (até 3) itens. */
   painel: { largura: 230, topo: 84, padding: 10, alfa: 0.9, baseInferior: 40 },
   barra: { largura: 220, altura: 16 },

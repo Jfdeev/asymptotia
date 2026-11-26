@@ -148,6 +148,11 @@ const DESENHOS: Record<ChaveTextura, Desenho> = {
     g.fillStyle(COR.pele).fillRect(5, 3, 6, 5);
     g.fillStyle(COR.ouro).fillRect(4, 0, 8, 3).fillRect(4, 0, 2, 1).fillRect(10, 0, 2, 1);
   },
+  [TEXTURAS.tocha]: (g) => {
+    g.fillStyle(COR.madeiraEscura).fillRect(7, 8, 2, 8);
+    g.fillStyle(COR.porta).fillTriangle(8, 1, 4, 9, 12, 9);
+    g.fillStyle(COR.ouro).fillTriangle(8, 4, 6, 9, 10, 9);
+  },
   [TEXTURAS.engrenagemLinear]: engrenagem(COR.engrenagem),
   [TEXTURAS.engrenagemDobradora]: engrenagem(COR.engrenagemVerde),
   [TEXTURAS.engrenagemConstante]: engrenagem(COR.engrenagemCinza),

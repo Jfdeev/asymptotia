@@ -36,7 +36,7 @@ export class ControladorMercado {
     this.quantidades = puzzle.tipo === 'mochila' ? puzzle.itens.map(() => 0) : [];
   }
 
-  dadosDoBalcao(retorno: string): DadosBalcao | null {
+  dadosDoBalcao(retorno: string, automatico?: DadosBalcao['automatico']): DadosBalcao | null {
     const p = this.puzzle;
     if (p.tipo !== 'troco') return null;
     return {
@@ -45,6 +45,7 @@ export class ControladorMercado {
       valor: p.valor,
       dadas: this.dadas,
       bussola: this.temBussola(),
+      automatico,
       aoFechar: (dadas, desfecho) => {
         this.dadas = dadas;
         if (desfecho === 'confirmar') this.confirmarTroco(p);
@@ -52,7 +53,7 @@ export class ControladorMercado {
     };
   }
 
-  dadosDaMochila(retorno: string): DadosMochila | null {
+  dadosDaMochila(retorno: string, automatico?: DadosMochila['automatico']): DadosMochila | null {
     const p = this.puzzle;
     if (p.tipo !== 'mochila') return null;
     return {
@@ -62,6 +63,7 @@ export class ControladorMercado {
       fracionaria: p.fracionaria,
       quantidades: this.quantidades,
       bussola: this.temBussola(),
+      automatico,
       aoFechar: (quantidades, desfecho: DesfechoMercado) => {
         this.quantidades = quantidades;
         if (desfecho === 'confirmar') this.confirmarMochila(p);

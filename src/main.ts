@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TELA } from './config';
 import { BootScene } from './scenes/BootScene';
+import { ApresentacaoScene } from './scenes/ApresentacaoScene';
 import { ControlsScene } from './scenes/ControlsScene';
 import { DialogScene } from './scenes/DialogScene';
 import { EndScene } from './scenes/EndScene';
@@ -48,6 +49,7 @@ new Phaser.Game({
     DialogScene,
     PauseScene,
     ControlsScene,
+    ApresentacaoScene,
     EndScene,
   ],
 });

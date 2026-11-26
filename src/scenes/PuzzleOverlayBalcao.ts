@@ -14,6 +14,8 @@ export interface DadosBalcao extends DadosOverlay {
   /** Moedas já dadas (o estado volta se o jogador sair e voltar). */
   readonly dadas: readonly number[];
   readonly bussola: boolean;
+  /** Modo Apresentação: dá estas moedas uma a uma e confirma. */
+  readonly automatico?: { readonly moedas: readonly number[]; readonly atrasoMs: number };
   readonly aoFechar: (dadas: readonly number[], desfecho: DesfechoMercado) => void;
 }
 
@@ -64,6 +66,25 @@ export class PuzzleOverlayBalcao extends Phaser.Scene {
     ligar(['B'], () => this.seguirBussola());
     ligar(['ESC'], () => this.fechar('sair'));
     this.desenhar();
+    if (this.dados.automatico) this.reproduzir(this.dados.automatico.moedas, this.dados.automatico.atrasoMs);
+  }
+
+  /** Modo Apresentação: uma moeda por passo, com a entrada bloqueada, e confirma no fim. */
+  private reproduzir(moedas: readonly number[], atrasoMs: number): void {
+    this.animando = true;
+    this.dadas = [];
+    let k = 0;
+    const passo = () => {
+      if (k >= moedas.length) {
+        this.time.delayedCall(atrasoMs, () => this.fechar('confirmar'));
+        return;
+      }
+      const moeda = moedas[k++];
+      this.cursor = this.dados.moedas.indexOf(moeda);
+      this.dar(moeda);
+      this.time.delayedCall(atrasoMs, passo);
+    };
+    passo();
   }
 
   private get soma(): number {

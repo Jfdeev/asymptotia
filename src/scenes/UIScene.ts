@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { HUD } from '../config';
 import { TEXTOS } from '../data/dialogos';
-import { CENAS, type DadosHud, REGISTRO_HUD } from './chaves';
+import { CENAS, type DadosHud, REGISTRO_APRESENTACAO, REGISTRO_HUD } from './chaves';
 import { formatarRecurso } from '../ui/escalas';
 import { CORES_UI, criarTexto } from '../ui/widgets';
 
@@ -30,9 +30,14 @@ export class UIScene extends Phaser.Scene {
     this.fundoPainel = this.add.graphics();
     this.textoPainel = criarTexto(this, this.scale.width - margem - largura + padding, topo + padding, '', fonte.pequena);
     criarTexto(this, margem, this.scale.height - margem, TEXTOS.hud.dicas, fonte.pequena, CORES_UI.apagado).setOrigin(0, 1);
+    const indicador = criarTexto(this, this.scale.width / 2, margem, TEXTOS.apresentacao.indicador, fonte.pequena, CORES_UI.destaque)
+      .setOrigin(0.5, 0)
+      .setAlpha(HUD.alfaIndicador)
+      .setVisible(this.registry.get(REGISTRO_APRESENTACAO) === true);
 
-    const aoMudar = (_pai: unknown, chave: string, valor: DadosHud) => {
-      if (chave === REGISTRO_HUD) this.desenhar(valor);
+    const aoMudar = (_pai: unknown, chave: string, valor: unknown) => {
+      if (chave === REGISTRO_HUD) this.desenhar(valor as DadosHud);
+      if (chave === REGISTRO_APRESENTACAO) indicador.setVisible(valor === true);
     };
     this.registry.events.on(Phaser.Data.Events.SET_DATA, aoMudar);
     this.registry.events.on(Phaser.Data.Events.CHANGE_DATA, aoMudar);

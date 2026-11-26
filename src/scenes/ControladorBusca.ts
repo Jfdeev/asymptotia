@@ -5,6 +5,7 @@ import { type Fala, TEXTOS } from '../data/dialogos';
 import { embaralhar, mulberry32 } from '../logic/aleatorio';
 import { type Busca, BuscaAdversaria, BuscaCaos, meioDoIntervalo } from '../logic/busca';
 import type { PuzzleBusca } from '../rooms/tipos';
+import { proximaAbertura } from '../systems/planos';
 import { falaFalhaBusca } from '../systems/relatorios';
 import type { ResourceMeter } from '../systems/ResourceMeter';
 import { CORES_UI, criarTexto } from '../ui/widgets';
@@ -50,6 +51,7 @@ export class ControladorBusca {
     baus.forEach((bau, k) => this.rotular(bau, String(numeros[k]), BUSCA_VISUAL.fonteNumero, CORES_UI.texto));
 
     this.luz = lanterna && this.adversaria ? this.criarLuz() : null;
+    this.acenderTochas();
     this.atualizarLanterna();
   }
 
@@ -88,6 +90,24 @@ export class ControladorBusca {
     }
   }
 
+  /**
+   * Modo Apresentação: abre baús seguindo a política (binária ou linear), um por passo,
+   * pelas mesmas regras do jogador. Para quando acha a chave ou a tocha acaba.
+   */
+  executarPolitica(politica: 'binaria' | 'linear', atrasoMs: number, aoTerminar: () => void): void {
+    const n = this.baus.length;
+    const passo = () => {
+      if (this.busca.achou || this.tocha.vazio) {
+        aoTerminar();
+        return;
+      }
+      const i = proximaAbertura(politica, this.adversaria?.intervalo ?? { lo: 1, hi: n }, new Set(this.busca.aberturas), n);
+      this.abrir(this.baus[i - 1]);
+      this.cena.time.delayedCall(atrasoMs, passo);
+    };
+    passo();
+  }
+
   /** Lanterna Binária: ilumina o baú do meio do intervalo. Não funciona sem ordem. */
   private atualizarLanterna(): void {
     if (!this.luz || !this.adversaria) return;
@@ -98,6 +118,25 @@ export class ControladorBusca {
 
   private limparLanterna(): void {
     this.luz?.setVisible(false);
+  }
+
+  /** Duas tochas na parede, nas pontas da fileira, tremulando (só decoração). */
+  private acenderTochas(): void {
+    const { altura, escalaMin, alfaMin, duracaoMin, duracaoMax } = BUSCA_VISUAL.tochas;
+    const pontas = [this.baus[0], this.baus[this.baus.length - 1]];
+    pontas.forEach((bau, i) => {
+      const x = bau.imagem.x + (i === 0 ? -TILE.tamanho : TILE.tamanho);
+      const tocha = this.cena.add.image(x, bau.imagem.y - altura, TEXTURAS.tocha).setDepth(CAMADAS.objetos);
+      this.cena.tweens.add({
+        targets: tocha,
+        scaleY: escalaMin,
+        alpha: alfaMin,
+        duration: Phaser.Math.Between(duracaoMin, duracaoMax),
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    });
   }
 
   private criarLuz(): Phaser.GameObjects.Arc {

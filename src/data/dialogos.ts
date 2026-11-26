@@ -391,6 +391,7 @@ export const TEXTOS = {
       'WASD / setas ... mover',
       'E / Espaço ..... interagir',
       'J .............. usar item',
+      'B .............. seguir a Bússola',
       'G .............. Grimório',
       'R .............. reiniciar sala',
       'Esc ............ pausa',
@@ -420,7 +421,7 @@ export const TEXTOS = {
     mercador: '[E] Falar',
   },
   hud: {
-    dicas: 'E interagir  ·  G Grimório  ·  R reiniciar  ·  Esc pausa',
+    dicas: 'E interagir  ·  G Grimório  ·  R reiniciar  ·  Esc pausa  ·  F2 apresentação',
     selo: '★',
   },
   itens: {
@@ -522,6 +523,17 @@ export const TEXTOS = {
     curvaExponencial: '2ᵏ',
     curvaFatorial: 'k!',
     pontoFase3: 'fase 3',
+  },
+  apresentacao: {
+    indicador: 'MODO APRESENTAÇÃO',
+    titulo: 'MODO APRESENTAÇÃO',
+    revelar: 'Revelar a solução desta sala',
+    ingenua: 'Mostrar a estratégia ingênua falhando',
+    sair: 'Sair do modo apresentação',
+    irPara: 'Ir para:',
+    fase: (nome: string, n: number) => `${nome} — fase ${n}`,
+    ajuda: '↑/↓ escolher   ←/→ página   Enter confirmar   F2/Esc fechar',
+    pagina: (atual: number, total: number) => `página ${atual}/${total}`,
   },
   fim: {
     titulo: 'O REI FOI REDUZIDO',
