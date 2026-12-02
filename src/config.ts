@@ -57,7 +57,8 @@ export const MASMORRA_1 = {
   salas: [
     { id: 'm1_s1', n: 8, tocha: 8, ordenado: true, seed: 101 },
     { id: 'm1_s2', n: 16, tocha: 5, ordenado: true, seed: 102 },
-    { id: 'm1_s3', n: 64, tocha: 7, ordenado: true, seed: 103 },
+    // Playtest: 32 baús (e não 64) deixam o corredor curto; a tocha segue ⌊log₂ n⌋ + 1 = 6.
+    { id: 'm1_s3', n: 32, tocha: 6, ordenado: true, seed: 103 },
     { id: 'm1_s4', n: 16, tocha: 16, ordenado: false, seed: 104 },
   ],
   /** Sala ao fim da qual o herói ganha a Lanterna Binária (a 1.4 a mostra falhando). */
@@ -65,18 +66,20 @@ export const MASMORRA_1 = {
 } as const;
 
 /**
- * Masmorra 2 — Templo dos Pilares (ordenação por comparação). Tabela da seção 7.2 da spec.
+ * Masmorra 2 — Templo dos Pilares (ordenação por comparação). Seção 7.2 da spec, com fileiras
+ * menores depois do playtest (decisão 81).
  * entrada: 'aleatoria' (seed), 'inversoes' (seed + mínimo de inversões) ou 'ordenada'.
- * - 2.2: energia 28 = n(n−1)/2, Bubble/Insertion cabem no pior caso.
- * - 2.3: ≥ 80 inversões ⇒ Insertion gasta > 56; Merge Sort gasta no máximo 49.
- * - 2.4: já ordenada; energia 7 = n − 1 só permite a passada única (com prova).
+ * - 2.1 e 2.2: energia = n(n−1)/2 (6 e 15), Bubble/Insertion cabem no pior caso.
+ * - 2.3: ≥ 24 inversões ⇒ Insertion gasta > 20; Merge Sort gasta no máximo 17.
+ * - 2.4: já ordenada; energia 5 = n − 1 só permite a passada única (com prova).
  */
 export const MASMORRA_2 = {
   salas: [
-    { id: 'm2_s1', n: 4, energia: 10, entrada: 'aleatoria', seed: 201, exigeProva: false },
-    { id: 'm2_s2', n: 8, energia: 28, entrada: 'aleatoria', seed: 202, exigeProva: false },
-    { id: 'm2_s3', n: 16, energia: 56, entrada: 'inversoes', seed: 203, exigeProva: false, minimoInversoes: 80 },
-    { id: 'm2_s4', n: 8, energia: 7, entrada: 'ordenada', seed: 204, exigeProva: true },
+    // Playtest: fileiras menores (eram 4/8/16/8) para a ordenação não cansar, mantendo as lições.
+    { id: 'm2_s1', n: 4, energia: 6, entrada: 'aleatoria', seed: 201, exigeProva: false },
+    { id: 'm2_s2', n: 6, energia: 15, entrada: 'aleatoria', seed: 202, exigeProva: false },
+    { id: 'm2_s3', n: 8, energia: 20, entrada: 'inversoes', seed: 203, exigeProva: false, minimoInversoes: 24 },
+    { id: 'm2_s4', n: 6, energia: 5, entrada: 'ordenada', seed: 204, exigeProva: true },
   ],
   /** Sala ao fim da qual o herói ganha a Espada Divisora. */
   salaDaEspada: 'm2_s2',

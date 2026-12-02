@@ -55,6 +55,7 @@ export const FALAS = {
       'Cada baú aberto gasta 1 unidade da tocha. Num baú vazio aparece uma runa:',
       '▲ quer dizer que a chave está num baú de número maior; ▼, num de número menor.',
       'Cuidado: um Espírito Travesso muda a chave de lugar, sempre de acordo com as runas. Ele joga contra você.',
+      'Esqueceu como fazer? Aperte H: o Grimório mostra o passo a passo da técnica desta sala.',
     ],
   },
   m1_s2_entrada: {
@@ -64,8 +65,8 @@ export const FALAS = {
   m1_s3_entrada: {
     falante: SABIO,
     linhas: [
-      'Sessenta e quatro baús e uma tocha para 7 aberturas.',
-      'Se cada abertura descartar metade dos candidatos: 64 → 32 → 16 → 8 → 4 → 2 → 1.',
+      'Trinta e dois baús e uma tocha para 6 aberturas.',
+      'Se cada abertura descartar metade dos candidatos: 32 → 16 → 8 → 4 → 2 → 1.',
     ],
   },
   m1_s4_entrada: {
@@ -119,19 +120,20 @@ export const FALAS = {
       'O Templo dos Pilares. Cada pilar tem um peso, mas os véus escondem qual.',
       'No Altar da Balança você compara dois pilares: ela só diz qual é o mais pesado, e cada comparação gasta 1 de energia.',
       'Trocar dois pilares vizinhos é grátis. Deixe a fileira do mais leve ao mais pesado e confirme.',
+      'Esqueceu como fazer? Aperte H: o Grimório mostra o passo a passo da técnica desta sala.',
     ],
   },
   m2_s2_entrada: {
     falante: SABIO,
     linhas: [
-      'Oito pilares e 28 de energia: exatamente n(n−1)/2, o número de pares.',
+      'Seis pilares e 15 de energia: exatamente n(n−1)/2, o número de pares.',
       'Comparar vizinhos e trocar, como no Bubble ou no Insertion Sort, cabe no pior caso.',
     ],
   },
   m2_s3_entrada: {
     falante: SABIO,
     linhas: [
-      'Dezesseis pilares, quase todos fora do lugar, e só 56 de energia.',
+      'Oito pilares, quase todos fora do lugar, e só 20 de energia.',
       'Comparar vizinhos aqui custaria mais do que você tem. Use a Espada Divisora: J, de frente para a fileira.',
       'Depois, o Altar da Fusão junta dois segmentos ordenados comparando só as frentes.',
     ],
@@ -139,7 +141,7 @@ export const FALAS = {
   m2_s4_entrada: {
     falante: SABIO,
     linhas: [
-      'A Sala Serena. Só 7 de energia para 8 pilares.',
+      'A Sala Serena. Só 5 de energia para 6 pilares.',
       'Para confirmar, você precisa provar a ordem: comparar cada pilar com o vizinho.',
     ],
   },
@@ -158,7 +160,7 @@ export const FALAS = {
     falante: SABIO,
     linhas: [
       'Divida a fileira com a Espada até cada segmento ter 1 pilar: um pilar sozinho já está ordenado.',
-      'Depois funda segmentos vizinhos de mesmo tamanho: 1+1, 2+2, 4+4, 8+8. No máximo 49 comparações.',
+      'Depois funda segmentos vizinhos de mesmo tamanho: 1+1, 2+2, 4+4. No máximo 17 comparações.',
     ],
   },
   m2_s4_dica: {
@@ -195,6 +197,7 @@ export const FALAS = {
       'Azul é um laço linear: for i in 1..n, n voltas. Cinza repete 3 vezes. Verde dobra o contador: ⌈log₂ n⌉ voltas.',
       'Pegue uma engrenagem com E e coloque num encaixe. Empilhar na mesma coluna é aninhar laços; colunas diferentes rodam uma depois da outra.',
       'O painel à direita mostra o código que você montou. Puxe a alavanca para testar. Esta porta pede Θ(n).',
+      'Esqueceu como fazer? Aperte H: o Grimório mostra o passo a passo da técnica desta sala.',
     ],
   },
   m3_s2_entrada: {
@@ -285,6 +288,7 @@ export const FALAS = {
     linhas: [
       'O Mercado do Mercador Guloso. Converse com ele antes de ir ao balcão.',
       'No balcão, dê 87 de troco com o MENOR número de moedas. Clique nas moedas ou use ←/→ e E.',
+      'Esqueceu como fazer? Aperte H: o Grimório mostra o passo a passo da técnica desta sala.',
     ],
   },
   m4_s2_entrada: {
@@ -393,6 +397,7 @@ export const TEXTOS = {
       'J .............. usar item',
       'B .............. seguir a Bússola',
       'G .............. Grimório',
+      'H .............. técnica da sala (passo a passo)',
       'R .............. reiniciar sala',
       'Esc ............ pausa',
       'F2 ............. modo apresentação',
@@ -421,7 +426,7 @@ export const TEXTOS = {
     mercador: '[E] Falar',
   },
   hud: {
-    dicas: 'E interagir  ·  G Grimório  ·  R reiniciar  ·  Esc pausa  ·  F2 apresentação',
+    dicas: 'E interagir  ·  H técnica  ·  G Grimório  ·  R reiniciar  ·  Esc pausa  ·  F2 apresentação',
     selo: '★',
   },
   itens: {
@@ -478,6 +483,10 @@ export const TEXTOS = {
     eixoYBusca: 'aberturas',
     eixoYOrdenacao: 'comparações',
     voce: 'você',
+    tecnicas: 'Técnicas',
+    nenhumaTecnica: 'Nenhuma técnica ainda. Entre numa masmorra para aprender a primeira.',
+    ajudaPaginas: '←/→ página   ↑/↓ técnica   G/H/Esc fechar',
+    quando: 'Quando usar',
   },
   bestiario: {
     constante: 'O(1)',
@@ -815,3 +824,147 @@ export const TEXTOS_TRONO = {
     'O Held-Karp é programação dinâmica sobre subconjuntos, O(k²·2ᵏ): exato, mas exponencial. A força bruta é pior, k!. ' +
     'Por isso, para muitos cristais, usamos heurísticas como a Bússola: rápidas e quase sempre boas, sem garantia de ótimo.',
 } as const;
+
+/** Técnicas do Grimório: o passo a passo de cada algoritmo, do jeito que se aplica no jogo. */
+export interface Tecnica {
+  readonly titulo: string;
+  /** Quando a técnica serve (e o custo dela). */
+  readonly quando: string;
+  readonly passos: readonly string[];
+}
+
+export const TECNICAS = {
+  busca_linear: {
+    titulo: 'Busca linear',
+    quando: 'Funciona em qualquer ordem, mas no pior caso abre todos os n baús: Θ(n). Use quando os baús estão fora de ordem.',
+    passos: [
+      'Comece pelo primeiro baú.',
+      'Abra um por um, da esquerda para a direita.',
+      'Pare quando achar a chave.',
+    ],
+  },
+  busca_binaria: {
+    titulo: 'Busca binária',
+    quando: 'Só com os baús em ordem. Cada abertura descarta metade: ⌊log₂ n⌋ + 1 aberturas no pior caso, Θ(log n).',
+    passos: [
+      'Guarde o intervalo de candidatos: no começo, do baú 1 ao último.',
+      'Abra o baú do MEIO do intervalo (a Lanterna Binária o ilumina).',
+      'Runa ▲: a chave está à direita; o intervalo passa a começar logo depois desse baú.',
+      'Runa ▼: a chave está à esquerda; o intervalo passa a terminar logo antes dele.',
+      'Repita com o novo intervalo até achar a chave. Nunca abra um baú fora do intervalo.',
+    ],
+  },
+  insertion_sort: {
+    titulo: 'Insertion Sort (vizinho a vizinho)',
+    quando: 'Simples e bom para fileiras pequenas. Pior caso n(n−1)/2 comparações: Θ(n²).',
+    passos: [
+      'Pense na fileira em duas partes: a da esquerda já ordenada (começa só com o 1º pilar) e o resto.',
+      'Pegue o primeiro pilar do resto.',
+      'Na Balança, ponha ele e o vizinho da ESQUERDA (E em um, E no outro).',
+      'Se ele for o mais leve, troque os dois (T) e compare de novo com o novo vizinho da esquerda.',
+      'Quando o vizinho da esquerda for o mais leve (ou ele chegar ao início), passe ao próximo pilar.',
+      'Quando todos passarem, confirme (C).',
+    ],
+  },
+  merge_sort: {
+    titulo: 'Merge Sort (dividir e fundir)',
+    quando: 'Quando comparar vizinhos gasta energia demais. No máximo n⌈log₂ n⌉ − 2^⌈log₂ n⌉ + 1 comparações: Θ(n log n).',
+    passos: [
+      'De frente para a fileira, use a Espada (J) para partir cada segmento ao meio, até todo segmento ter 1 pilar.',
+      'Um pilar sozinho já está ordenado.',
+      'No Altar da Fusão, escolha dois segmentos vizinhos de mesmo tamanho (E).',
+      'Compare só as FRENTES dos dois (C) e mande a mais leve para o resultado (← esquerda, → direita).',
+      'Quando um lado esvaziar, o resto do outro entra de graça.',
+      'Funda 1 + 1, depois 2 + 2, depois 4 + 4, até sobrar um só segmento. Depois confirme na Balança.',
+    ],
+  },
+  passada_unica: {
+    titulo: 'Passada única (provar a ordem)',
+    quando: 'Quando a fileira talvez já esteja em ordem. Custa exatamente n − 1 comparações: o melhor caso, Ω(n).',
+    passos: [
+      'Compare o 1º pilar com o 2º, o 2º com o 3º, e assim por diante: cada um só com o vizinho da direita.',
+      'Não repita nenhum par: a energia é exatamente n − 1.',
+      'Se em todo par o da esquerda for o mais leve, a fileira está provada em ordem: confirme (C).',
+    ],
+  },
+  lacos: {
+    titulo: 'Contar laços (somar e multiplicar)',
+    quando: 'Para montar um mecanismo com a classe que a porta pede.',
+    passos: [
+      'Cada engrenagem é um laço: azul (Linear) gira n vezes, verde (Dobradora) ⌈log₂ n⌉, cinza (Constante) 3.',
+      'Na MESMA coluna, uma engrenagem fica dentro da outra: multiplique (n · n = n²; n · log n = n log n).',
+      'Colunas DIFERENTES rodam uma depois da outra: some e fique com o termo que cresce mais rápido (n² + n = Θ(n²)).',
+      'Constantes não mudam a classe: 3 · n continua Θ(n).',
+      'Monte, confira o código no painel e puxe a alavanca.',
+    ],
+  },
+  prever_lacos: {
+    titulo: 'Prever as voltas de um código',
+    quando: 'No Relógio Selado: só o código aparece, e é preciso contar as voltas para um n.',
+    passos: [
+      'Conte quantas vezes o laço de FORA gira para o n dado (for i in 1..n gira n vezes).',
+      'Conte quantas vezes o laço de DENTRO gira a cada volta do de fora (um while que dobra j de 1 até n gira ⌈log₂ n⌉ vezes).',
+      'Laços aninhados: multiplique. Laços em sequência: some.',
+      'Gire o mostrador até o resultado e confirme.',
+    ],
+  },
+  troco_guloso: {
+    titulo: 'Troco guloso (Bússola)',
+    quando: 'Ótimo com as moedas comuns (1, 5, 10, 25, 50, 100). Com outros sistemas pode falhar.',
+    passos: [
+      'Dê a MAIOR moeda que ainda cabe no que falta.',
+      'Repita até faltar zero.',
+      'A Bússola (B) faz exatamente isso, passo a passo.',
+    ],
+  },
+  troco_pd: {
+    titulo: 'Troco ótimo (pensar adiante)',
+    quando: 'Quando a maior moeda leva a mais moedas no total (ex.: moedas 1, 3 e 4).',
+    passos: [
+      'Antes de pegar a maior moeda, olhe o que sobra depois dela.',
+      'Para cada moeda que cabe, conte quantas moedas faltariam para pagar o resto.',
+      'Escolha a moeda que leva ao MENOR total: 6 = 3 + 3 (2 moedas), não 4 + 1 + 1 (3).',
+      'É o que a programação dinâmica faz: resolve todos os valores menores primeiro e reaproveita.',
+    ],
+  },
+  mochila_fracionaria: {
+    titulo: 'Mochila fracionária',
+    quando: 'Quando dá para levar só um pedaço de um item (poções). Aqui a escolha gulosa é ótima.',
+    passos: [
+      'Olhe a coluna valor/peso de cada item.',
+      'Ponha inteiro o item de maior valor/peso, depois o seguinte, e assim por diante.',
+      'Quando o próximo não couber inteiro, despeje só a parte que cabe (→ despeja, ← devolve).',
+    ],
+  },
+  mochila_01: {
+    titulo: 'Mochila 0/1',
+    quando: 'Quando os itens não se partem (relíquias). O guloso por valor/peso pode deixar espaço vazio e perder.',
+    passos: [
+      'Esqueça a ordem valor/peso: procure combinações que ENCHAM a mochila (ou quase).',
+      'Para cada combinação que cabe, some os valores.',
+      'Fique com a de maior valor (ex.: B + C = 220, contra A + B = 160).',
+      'A programação dinâmica faz isso sem testar tudo: para cada capacidade, decide levar ou não cada item.',
+    ],
+  },
+  rota_planejada: {
+    titulo: 'Planejar a rota (caixeiro-viajante)',
+    quando: 'Fases 1 e 2 do Trono: poucos cristais, orçamento perto do ótimo.',
+    passos: [
+      'Olhe a arena inteira antes de sair do trono.',
+      'Evite cruzar o próprio caminho: uma rota que se cruza quase sempre pode encurtar.',
+      'Percorra os cristais "em volta", como um contorno, e volte ao trono.',
+      'Ande desviando: encostar num cristal fora de hora muda a ordem da rota.',
+    ],
+  },
+  vizinho_proximo: {
+    titulo: 'Vizinho mais próximo (Bússola)',
+    quando: 'Fase 3 do Trono: com 12 cristais há 239.500.800 rotas; uma heurística rápida basta.',
+    passos: [
+      'Do último ponto da rota (no começo, o trono), vá ao cristal mais próximo ainda não tocado.',
+      'Repita até tocar todos e volte ao trono.',
+      'A seta da Bússola aponta sempre esse próximo cristal.',
+    ],
+  },
+} as const satisfies Record<string, Tecnica>;
+
+export type TecnicaId = keyof typeof TECNICAS;

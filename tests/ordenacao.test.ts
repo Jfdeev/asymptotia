@@ -73,11 +73,11 @@ describe('geração de entradas com seed', () => {
     expect(() => permutacaoComInversoes(16, 120, mulberry32(1), 5)).toThrow(Error);
   });
 
-  it('entradas das salas: 2.1/2.2 desordenadas, 2.3 com ≥ 80 inversões, 2.4 já ordenada', () => {
+  it('entradas das salas: 2.1/2.2 desordenadas, 2.3 com ≥ 24 inversões, 2.4 já ordenada', () => {
     expect(primeiroParForaDeOrdem(pesosIniciais(sala('m2_s1')))).not.toBeNull();
     expect(primeiroParForaDeOrdem(pesosIniciais(sala('m2_s2')))).not.toBeNull();
-    expect(contarInversoes(pesosIniciais(sala('m2_s3')))).toBeGreaterThanOrEqual(80);
-    expect(pesosIniciais(sala('m2_s4'))).toEqual(crescente(8));
+    expect(contarInversoes(pesosIniciais(sala('m2_s3')))).toBeGreaterThanOrEqual(24);
+    expect(pesosIniciais(sala('m2_s4'))).toEqual(crescente(6));
   });
 });
 
@@ -192,7 +192,7 @@ describe('Fileira (modelo de comparação)', () => {
 });
 
 describe('aceite do M2 (estratégias rodando no modelo do jogo)', () => {
-  it('2.3: Insertion Sort estoura a energia (> 56) e Merge Sort cabe (≤ 49)', () => {
+  it('2.3: Insertion Sort estoura a energia (> 20) e Merge Sort cabe (≤ 17)', () => {
     const s = sala('m2_s3');
     const insercao = new Fileira(pesosIniciais(s));
     ordenarPorInsercao(insercao);
@@ -202,17 +202,26 @@ describe('aceite do M2 (estratégias rodando no modelo do jogo)', () => {
     const merge = new Fileira(pesosIniciais(s));
     ordenarPorMergeSort(merge);
     expect(merge.confirmar()).toEqual({ ordenado: true });
-    expect(merge.comparacoes).toBeLessThanOrEqual(piorCasoMergeSort(16));
-    expect(piorCasoMergeSort(16)).toBeLessThanOrEqual(s.energia);
+    expect(merge.comparacoes).toBeLessThanOrEqual(piorCasoMergeSort(8));
+    expect(piorCasoMergeSort(8)).toBe(17);
+    expect(piorCasoMergeSort(8)).toBeLessThanOrEqual(s.energia);
+    // Insertion faz ao menos uma comparação por inversão: ≥ 24 inversões > 20 de energia, em qualquer entrada da sala.
+    expect(MASMORRA_2.salas[2].minimoInversoes).toBeGreaterThan(s.energia);
   });
 
-  it('2.2: Insertion Sort cabe nas 28 de energia', () => {
+  it('2.1 e 2.2: Insertion Sort cabe na energia n(n−1)/2 (6 e 15)', () => {
+    const s1 = sala('m2_s1');
+    expect(s1.energia).toBe(piorCasoQuadratico(4));
+    const f1 = new Fileira(pesosIniciais(s1));
+    ordenarPorInsercao(f1);
+    expect(f1.comparacoes).toBeLessThanOrEqual(s1.energia);
+
     const s = sala('m2_s2');
     const f = new Fileira(pesosIniciais(s));
     ordenarPorInsercao(f);
     expect(f.confirmar()).toEqual({ ordenado: true });
     expect(f.comparacoes).toBeLessThanOrEqual(s.energia);
-    expect(s.energia).toBe(piorCasoQuadratico(8));
+    expect(s.energia).toBe(piorCasoQuadratico(6));
   });
 
   it('pior caso do Insertion na fileira invertida é n(n−1)/2', () => {
@@ -221,18 +230,18 @@ describe('aceite do M2 (estratégias rodando no modelo do jogo)', () => {
     expect(f.comparacoes).toBe(28);
   });
 
-  it('2.4: a passada única gasta 7, prova a ordem e é aceita; Merge Sort gastaria 12', () => {
+  it('2.4: a passada única gasta 5, prova a ordem e é aceita; Merge Sort gastaria 9', () => {
     const s = sala('m2_s4');
     const f = new Fileira(pesosIniciais(s));
     passadaUnica(f);
-    expect(f.comparacoes).toBe(7);
+    expect(f.comparacoes).toBe(5);
     expect(f.comparacoes).toBeLessThanOrEqual(s.energia);
     expect(f.provouOrdem()).toBe(true);
     expect(f.confirmar()).toEqual({ ordenado: true });
 
     const merge = new Fileira(pesosIniciais(s));
     ordenarPorMergeSort(merge);
-    expect(merge.comparacoes).toBe(12);
+    expect(merge.comparacoes).toBe(9);
     expect(merge.comparacoes).toBeGreaterThan(s.energia);
   });
 

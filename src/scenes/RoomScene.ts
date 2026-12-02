@@ -20,6 +20,7 @@ import {
 import { ResourceMeter } from '../systems/ResourceMeter';
 import { obterSala, todasAsSalas } from '../systems/RoomManager';
 import { destinosDemo, progressoParaDemo } from '../systems/apresentacao';
+import { tecnicasDaSala } from '../systems/tecnicas';
 import { atrasoDoPasso, type Plano, planosDaSala, passosDoPlano } from '../systems/planos';
 import {
   CENAS,
@@ -90,7 +91,7 @@ interface ObjetoInterativo {
 }
 
 type Teclas = Record<
-  'cima' | 'baixo' | 'esquerda' | 'direita' | 'w' | 'a' | 's' | 'd' | 'e' | 'espaco' | 'r' | 'esc' | 'g' | 'j' | 'f2',
+  'cima' | 'baixo' | 'esquerda' | 'direita' | 'w' | 'a' | 's' | 'd' | 'e' | 'espaco' | 'r' | 'esc' | 'g' | 'h' | 'j' | 'f2',
   Phaser.Input.Keyboard.Key
 >;
 
@@ -247,6 +248,13 @@ export class RoomScene extends Phaser.Scene {
       this.ordenacao?.dividir(pilar.imagem);
     } else if (JustDown(t.r)) {
       this.reiniciar();
+    } else if (JustDown(t.h)) {
+      // Passo a passo da técnica desta sala, no Grimório (a fala de entrada some da memória; o Grimório fica).
+      this.abrirOverlay(CENAS.grimorio, {
+        retorno: CENAS.sala,
+        modo: 'tecnicas',
+        foco: tecnicasDaSala(this.def.id)[0],
+      } satisfies DadosGrimorio);
     } else if (JustDown(t.g)) {
       this.abrirOverlay(CENAS.grimorio, { retorno: CENAS.sala, modo: 'indice' } satisfies DadosGrimorio);
     } else if (JustDown(t.f2)) {
@@ -284,6 +292,7 @@ export class RoomScene extends Phaser.Scene {
       esc: K.ESC,
       g: K.G,
       f2: K.F2,
+      h: K.H,
       j: K.J,
     }) as Teclas;
   }

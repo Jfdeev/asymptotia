@@ -31,7 +31,8 @@ O deploy no GitHub Pages é feito pelo workflow `.github/workflows/deploy.yml` a
 | E ou Espaço | Interagir (abrir baú, falar, usar altar, pegar/colocar engrenagem) |
 | J | Espada Divisora (de frente para uma fileira de pilares) |
 | B | Seguir a Bússola Gulosa (balcão, mochila; no chefe ela é uma seta) |
-| G | Abrir/fechar o Grimório |
+| H | Técnica da sala: passo a passo do algoritmo, no Grimório |
+| G | Abrir/fechar o Grimório (←/→ troca entre Índice e Técnicas) |
 | R | Reiniciar a sala atual |
 | Esc | Pausa |
 | F2 | Modo Apresentação |

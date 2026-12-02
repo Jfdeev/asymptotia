@@ -30,9 +30,9 @@ lado (o jogo não tem som). Use **Novo Jogo** para começar limpo.
    - Sem voluntário: **F2** → *Mostrar a estratégia ingênua falhando*, depois *Tentar de novo* e
      **F2** → *Revelar a solução desta sala*.
 2. **Sala 2.3 (Merge Sort).** **F2** → *Ir para: Templo dos Pilares — Sala 2.3*.
-   **F2** → *Mostrar a estratégia ingênua falhando*: o Insertion Sort esgota as 56 de energia.
+   **F2** → *Mostrar a estratégia ingênua falhando*: o Insertion Sort esgota as 20 de energia.
    *Tentar de novo* → **F2** → *Revelar a solução desta sala*: a Espada divide, o Altar da Fusão funde, e a fileira
-   fica ordenada com no máximo 49 comparações.
+   fica ordenada com no máximo 17 comparações.
 3. **Chefe, fase 3 (força bruta).** **F2** → *Ir para: Trono do Rei Exponencial — fase 3*. O Rei se gaba;
    clique em **[Calcular a rota perfeita (força bruta)]**: o jogo testa rotas de verdade, mede a taxa e mostra que
    12 cristais levariam segundos, mas 20 levariam milhares de anos. Feche (E) e **F2** → *Revelar a solução desta

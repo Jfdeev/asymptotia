@@ -117,3 +117,11 @@ Registro das escolhas feitas onde a spec estava ambígua ou onde o ambiente exig
 | 79 | Polimento: fade da câmera ao entrar e sair das salas (com trava contra troca dupla), tochas tremulando nas salas de busca e engrenagens encaixadas girando devagar; a porta já piscava ao destrancar. | As três animações citadas no M6, com números em `config.ts`. |
 | 80 | **Sons e inimigos não foram feitos.** | A spec marca os dois como opcionais; o tempo foi para o Modo Apresentação e a verificação das salas. |
 
+## Ajustes do playtest
+
+| # | Decisão | Motivo |
+|---|---|---|
+| 81 | Fileiras do Templo menores: 2.1 = 4 pilares (energia 6), 2.2 = 6 (15), 2.3 = 8 (20, com ≥ 24 inversões), 2.4 = 6 (5). A Cripta 1.3 passou de 64 para 32 baús (tocha 6). | No playtest, ordenar 16 pilares ficou cansativo. As lições continuam e são testadas: na 2.3 o Insertion faz ≥ 24 comparações (> 20) e o Merge Sort no máximo 17; na 2.4 a passada única gasta 5 e o Merge Sort 9. Diverge da tabela 7.2 da spec, por pedido do jogador. |
+| 82 | O Grimório ganhou a página **Técnicas**: para cada algoritmo, quando usar e o passo a passo de como aplicá-lo no jogo (busca linear e binária, Insertion, Merge Sort, passada única, laços, prever voltas, troco guloso e ótimo, mochilas, rota planejada e vizinho mais próximo). Cada técnica é liberada ao entrar numa sala que a usa. Na sala, **H** abre direto a técnica dela; no Grimório (G), ←/→ troca entre Índice e Técnicas. | No playtest, a explicação só nas falas era esquecida na hora de aplicar. |
+| 83 | A primeira sala de cada masmorra lembra, na fala de entrada, que H mostra o passo a passo; a HUD também lista "H técnica". | Para o jogador descobrir o atalho sem precisar abrir os controles. |
+

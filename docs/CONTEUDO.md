@@ -33,8 +33,8 @@ e ao acertar, e a justificativa educacional.
 - **Mecânica:** os pesos ficam ocultos; o Altar da Balança só diz qual de dois pilares é mais pesado, e cada
   comparação gasta energia. Trocar vizinhos é grátis. A Espada Divisora parte a fileira; o Altar da Fusão faz o
   `merge` à mão, comparando só as frentes.
-- **Ao falhar:** na 2.3 (≥ 80 inversões), comparar vizinhos passa das 56 de energia; o Sábio mostra que o Merge Sort
-  precisa de no máximo 49. Na Sala Serena, desperdiçar comparações impede provar a ordem.
+- **Ao falhar:** na 2.3 (≥ 24 inversões), comparar vizinhos passa das 20 de energia; o Sábio mostra que o Merge Sort
+  precisa de no máximo 17. Na Sala Serena, desperdiçar comparações impede provar a ordem.
 - **Ao acertar:** o Grimório compara as comparações usadas com n(n−1)/2 e com o pior caso do Merge Sort; na 2.4,
   mostra que provar a ordem custa n − 1 e que o Merge Sort gastaria mais.
 - **Item:** Espada Divisora.

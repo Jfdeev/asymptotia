@@ -101,7 +101,7 @@ describe('RoomManager', () => {
     expect(MASMORRA_1.salas.map((s) => [s.n, s.tocha, s.ordenado])).toEqual([
       [8, 8, true],
       [16, 5, true],
-      [64, 7, true],
+      [32, 6, true],
       [16, 16, false],
     ]);
   });
@@ -117,12 +117,12 @@ describe('RoomManager', () => {
 
   it('valores da tabela 7.2', () => {
     expect(MASMORRA_2.salas.map((s) => [s.n, s.energia, s.entrada])).toEqual([
-      [4, 10, 'aleatoria'],
-      [8, 28, 'aleatoria'],
-      [16, 56, 'inversoes'],
-      [8, 7, 'ordenada'],
+      [4, 6, 'aleatoria'],
+      [6, 15, 'aleatoria'],
+      [8, 20, 'inversoes'],
+      [6, 5, 'ordenada'],
     ]);
-    expect(MASMORRA_2.salas[2]).toMatchObject({ minimoInversoes: 80 });
+    expect(MASMORRA_2.salas[2]).toMatchObject({ minimoInversoes: 24 });
     expect(MASMORRA_2.salas.filter((s) => s.exigeProva).map((s) => s.id)).toEqual(['m2_s4']);
   });
 
