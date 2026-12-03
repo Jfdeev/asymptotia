@@ -211,10 +211,16 @@ export const TRONO = {
   fases: [
     // Seeds escolhidas para: a rota pretendida não roçar outro cristal; nas fases 1–2 o vizinho
     // mais próximo NÃO bastar; na fase 3 ele não ser ótimo, mas caber no orçamento.
-    { k: 4, seed: 16, orcamento: 'otimo', fator: 1.05 },
-    { k: 7, seed: 16, orcamento: 'otimo', fator: 1.15 },
-    { k: 12, seed: 4, orcamento: 'vizinho', fator: 1.05 },
+    // `ataque`: os projéteis do Rei, mais intensos a cada fase (atordoam, não gastam mana).
+    { k: 4, seed: 16, orcamento: 'otimo', fator: 1.05, ataque: { intervaloMs: 2200, tiros: 1, abertura: 0, velocidade: 70 } },
+    { k: 7, seed: 16, orcamento: 'otimo', fator: 1.15, ataque: { intervaloMs: 1600, tiros: 1, abertura: 0, velocidade: 75 } },
+    { k: 12, seed: 4, orcamento: 'vizinho', fator: 1.05, ataque: { intervaloMs: 1900, tiros: 3, abertura: 0.6, velocidade: 75 } },
   ],
+  /**
+   * Acerto de um projétil: empurra 150 ms (≈ 1 tile), atordoa 0,7 s e protege por 1,4 s.
+   * `raioAcerto` em px de mundo, do centro do herói ao do projétil.
+   */
+  golpe: { raioAcerto: 7, atordoadoMs: 700, empurraoMs: 150, empurraoVelocidade: 110, invulneravelMs: 1400 },
   /** Distância (px de mundo) entre o herói e o centro do cristal/trono para contar como toque. */
   raioToque: 10,
   /** Folga (tiles) entre um trecho da rota pretendida e qualquer outro cristal ainda não coletado. */
@@ -243,6 +249,8 @@ export const APRESENTACAO = {
 export const TRONO_VISUAL = {
   /** Onde o Rei fica (decoração, em tiles). */
   rei: { x: 14, y: 1 },
+  /** Alfa do herói piscando enquanto está invulnerável, e o período da piscada (ms). */
+  piscar: { alfa: 0.35, periodoMs: 100 },
   alfaColetado: 0.25,
   seta: { distancia: 14, tamanho: 6, cor: 0xf4c430 },
   forcaBruta: { linhaY: 110, linha: 30, botaoY: 300 },

@@ -340,6 +340,7 @@ export const FALAS = {
       'Então você chegou ao meu trono. Meu poder dobra a cada passo; o seu cresce devagar.',
       'Toque todos os cristais e volte ao trono. A mana mede a distância da sua rota, na ordem em que tocar os cristais.',
       'Se a rota passar do orçamento, eu absorvo a mana e você recomeça. Quatro cristais: só 12 rotas. Fácil demais.',
+      'E não espere que eu fique parado: meus projéteis vão te empurrar e atordoar. Não custam mana, mas atrapalham o caminho.',
     ],
   },
   rei_fase2: {
@@ -1003,5 +1004,6 @@ export const TEXTOS_OBJETIVO = {
   mochila: (capacidade: number, exigido: string, fracionaria: boolean) =>
     `Objetivo: encha a mochila (aguenta ${capacidade}) com valor de pelo menos ${exigido}.` +
     (fracionaria ? ' Dá para levar só parte de uma poção.' : ' Os itens não se partem.'),
-  tsp: () => 'Objetivo: toque todos os cristais e volte ao trono antes de a mana (a distância da rota) acabar.',
+  tsp: () =>
+    'Objetivo: toque todos os cristais e volte ao trono antes de a mana (a distância da rota) acabar. Desvie dos projéteis do Rei: atordoam, mas não gastam mana.',
 } as const;

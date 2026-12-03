@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TEXTURAS } from '../assets/manifest';
 import { CAMADAS, TILE, TRONO, TRONO_VISUAL } from '../config';
 import { type Fala, TEXTOS } from '../data/dialogos';
+import { direcaoSegura, Golpe, Saraivada } from '../logic/projeteis';
 import { Percurso, type Ponto } from '../logic/tsp';
 import type { PuzzleTsp } from '../rooms/tipos';
 import { falaAbsorve, formatarDistancia } from '../systems/relatorios';
@@ -21,16 +22,29 @@ function emPixels(p: Ponto): { x: number; y: number } {
   return { x: p.x * TILE.tamanho + TILE.tamanho / 2, y: p.y * TILE.tamanho + TILE.tamanho / 2 };
 }
 
+/** Projéteis somem ao sair do chão da arena (por dentro das paredes), em px de mundo. */
+const LIMITES_DOS_PROJETEIS = {
+  minX: TILE.tamanho,
+  maxX: (TRONO.arena.largura - 1) * TILE.tamanho,
+  minY: TILE.tamanho,
+  maxY: (TRONO.arena.altura - 1) * TILE.tamanho,
+};
+
 /**
  * Arena do chefe: desenha o trono e os cristais da fase, detecta os toques (por distância, sem colisão)
  * e repassa a ordem ao Percurso (src/logic/tsp.ts), que mede a rota contra a mana.
  * Com a Bússola, uma seta sobre o herói aponta o vizinho mais próximo do ÚLTIMO ponto da rota.
+ * O Rei atira projéteis mirados no herói (src/logic/projeteis.ts): um acerto empurra e atordoa,
+ * sem gastar mana; atordoado, o herói não toca cristais.
  */
 export class ControladorTrono {
   private fase = 0;
   private percurso!: Percurso;
   private cristais: Phaser.GameObjects.Image[] = [];
   private readonly seta: Phaser.GameObjects.Graphics;
+  private saraivada!: Saraivada;
+  private readonly golpe = new Golpe(TRONO.golpe);
+  private readonly imagensProjeteis: Phaser.GameObjects.Image[] = [];
   /** Depois de um evento (estouro ou vitória), ignora toques até a fase recomeçar. */
   private bloqueado = false;
 
@@ -61,8 +75,12 @@ export class ControladorTrono {
   /** Começa (ou recomeça) a fase: cristais novos, mana cheia e o herói sobre o trono. */
   iniciarFase(fase: number): void {
     this.fase = fase;
-    const { pontos, orcamento } = this.puzzle.fases[fase];
+    const { pontos, orcamento, ataque } = this.puzzle.fases[fase];
     this.percurso = new Percurso(pontos, orcamento);
+    this.saraivada = new Saraivada(ataque, emPixels(TRONO_VISUAL.rei), LIMITES_DOS_PROJETEIS);
+    this.golpe.reiniciar();
+    this.heroi.setAlpha(1);
+    this.desenharProjeteis();
     for (const c of this.cristais) c.destroy();
     this.cristais = pontos.slice(1).map((p) => {
       const { x, y } = emPixels(p);
@@ -94,10 +112,14 @@ export class ControladorTrono {
     passo();
   }
 
-  /** A cada quadro: toques em cristais e no trono, e a seta da Bússola. */
-  atualizar(): void {
+  /**
+   * A cada quadro: projéteis (se `combate`; o Modo Apresentação desliga), toques em cristais
+   * e no trono, e a seta da Bússola.
+   */
+  atualizar(deltaMs: number, combate: boolean): void {
     this.desenharSeta();
-    if (this.bloqueado) return;
+    this.atualizarProjeteis(deltaMs, combate && !this.bloqueado);
+    if (this.bloqueado || this.golpe.atordoado(this.cena.time.now)) return;
     const p = this.percurso;
     const { pontos } = this.puzzle.fases[this.fase];
     const toca = (alvo: Ponto) => {
@@ -125,6 +147,11 @@ export class ControladorTrono {
     }
   }
 
+  /** Velocidade imposta pelo acerto (empurrão, depois parado); null quando o jogador controla. */
+  velocidadeForcada(): Ponto | null {
+    return this.golpe.velocidade(this.cena.time.now);
+  }
+
   recursoHud(): NonNullable<DadosHud['recurso']> {
     return { rotulo: TEXTOS.recursos.mana, atual: this.percurso.restante, maximo: this.percurso.orcamento };
   }
@@ -143,6 +170,41 @@ export class ControladorTrono {
     this.bloqueado = true;
     const { pontos } = this.puzzle.fases[this.fase];
     this.eventos.aoAbsorver(falaAbsorve(this.percurso.gasto, this.percurso.orcamento, pontos));
+  }
+
+  private atualizarProjeteis(deltaMs: number, combate: boolean): void {
+    const agora = this.cena.time.now;
+    if (!combate) {
+      this.saraivada.limpar();
+    } else {
+      const heroi = { x: this.heroi.x, y: this.heroi.y };
+      const acerto = this.saraivada.avancar(deltaMs, heroi, TRONO.golpe.raioAcerto);
+      if (acerto && !this.golpe.invulneravel(agora)) {
+        const { pontos } = this.puzzle.fases[this.fase];
+        const naoTocados = pontos.slice(1).filter((_, i) => !this.percurso.coletado(i + 1)).map(emPixels);
+        const { empurraoVelocidade, empurraoMs } = TRONO.golpe;
+        const alcance = (empurraoVelocidade * empurraoMs) / 1000;
+        const direcao = direcaoSegura(heroi, { x: acerto.dx, y: acerto.dy }, alcance, naoTocados, TRONO.raioToque);
+        this.golpe.atingir(agora, direcao);
+      }
+    }
+    const { alfa, periodoMs } = TRONO_VISUAL.piscar;
+    const pisca = this.golpe.invulneravel(agora) && Math.floor(agora / periodoMs) % 2 === 0;
+    this.heroi.setAlpha(pisca ? alfa : 1);
+    this.desenharProjeteis();
+  }
+
+  /** Uma imagem por projétil em voo; as que sobram ficam escondidas para reuso. */
+  private desenharProjeteis(): void {
+    const voando = this.saraivada.projeteis;
+    while (this.imagensProjeteis.length < voando.length) {
+      this.imagensProjeteis.push(this.cena.add.image(0, 0, TEXTURAS.projetil).setDepth(CAMADAS.prompt));
+    }
+    this.imagensProjeteis.forEach((img, i) => {
+      const p = voando[i];
+      img.setVisible(p !== undefined);
+      if (p) img.setPosition(p.x, p.y);
+    });
   }
 
   /** Seta curta sobre o herói, apontando o alvo da Bússola (cristal ou, no fim, o trono). */

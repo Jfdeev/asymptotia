@@ -69,7 +69,7 @@ e ao acertar, e a justificativa educacional.
 
 - **Conceitos:** explosão combinatória (k!/2 rotas); crescimento fatorial e exponencial; programação dinâmica
   exponencial (Held-Karp, O(k²·2ᵏ)); NP-difícil e NP-completo; verificar (O(k)) × encontrar; P vs NP; heurísticas.
-- **Mecânica:** tocar todos os cristais e voltar ao trono; a mana mede a rota pela ordem de coleta. Nas fases 1–2 o
+- **Mecânica:** tocar todos os cristais e voltar ao trono; a mana mede a rota pela ordem de coleta. O Rei atira projéteis que empurram e atordoam o herói (sem gastar mana), para o caminho exigir atenção. Nas fases 1–2 o
   orçamento é quase o ótimo; na 3, a Bússola aponta o vizinho mais próximo e basta segui-la. Antes da 3, o Rei calcula
   a rota perfeita por força bruta, de verdade, e o jogador vê a taxa medida e o tempo para mais cristais.
 - **Ao falhar:** o Rei absorve a mana, mostra quanto a rota gastou e qual seria o ótimo, e a fase recomeça.

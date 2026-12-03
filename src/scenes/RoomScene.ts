@@ -210,7 +210,7 @@ export class RoomScene extends Phaser.Scene {
     this.mostrarIntroducao();
   }
 
-  override update(): void {
+  override update(_tempo: number, deltaMs: number): void {
     const t = this.teclas;
     const JustDown = Phaser.Input.Keyboard.JustDown;
     if (this.encerrada || this.transicionando) {
@@ -221,7 +221,15 @@ export class RoomScene extends Phaser.Scene {
       // O plano move o herói; os toques do Trono continuam valendo.
       this.heroi.setVelocity(0, 0);
       this.oficina?.acompanharHeroi();
-      this.trono?.atualizar();
+      this.trono?.atualizar(deltaMs, false);
+      return;
+    }
+
+    const forcada = this.trono?.velocidadeForcada();
+    if (forcada) {
+      // Atingido por um projétil do Rei: empurrado e atordoado, sem controle nem interação.
+      this.heroi.setVelocity(forcada.x, forcada.y);
+      this.trono?.atualizar(deltaMs, true);
       return;
     }
 
@@ -240,7 +248,7 @@ export class RoomScene extends Phaser.Scene {
     }
 
     this.oficina?.acompanharHeroi();
-    this.trono?.atualizar();
+    this.trono?.atualizar(deltaMs, true);
     const { alvo, pilar } = this.atualizarPrompt();
 
     if (alvo && (JustDown(t.e) || JustDown(t.espaco))) {

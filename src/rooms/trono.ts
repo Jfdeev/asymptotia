@@ -22,7 +22,7 @@ type ConfigFase = (typeof TRONO.fases)[number];
 export function montarFase(f: ConfigFase): FaseTsp {
   const pontos = posicoesDaFase(f.seed, f.k, TRONO.area, TRONO.trono, TRONO.espacoMinimo);
   const base = f.orcamento === 'otimo' ? heldKarp(pontos) : vizinhoMaisProximo(pontos);
-  return { pontos, orcamento: base.comprimento * f.fator };
+  return { pontos, orcamento: base.comprimento * f.fator, ataque: f.ataque };
 }
 
 /** A sala do chefe: três fases na mesma arena. */

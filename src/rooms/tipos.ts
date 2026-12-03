@@ -1,6 +1,7 @@
 import type { ChaveFala } from '../data/dialogos';
 import type { Item as ItemDaMochila } from '../logic/guloso';
 import type { Exigencia, Mecanismo, TipoEngrenagem } from '../logic/lacos';
+import type { Ataque } from '../logic/projeteis';
 import type { Ponto } from '../logic/tsp';
 import type { Item } from '../systems/progresso';
 
@@ -125,10 +126,11 @@ export interface PuzzleMochila {
   readonly saida: string;
 }
 
-/** Uma fase do chefe: pontos (0 = trono, em tiles) e o orçamento de mana (distância). */
+/** Uma fase do chefe: pontos (0 = trono, em tiles), o orçamento de mana (distância) e os tiros do Rei. */
 export interface FaseTsp {
   readonly pontos: readonly Ponto[];
   readonly orcamento: number;
+  readonly ataque: Ataque;
 }
 
 /** Chefe (caixeiro-viajante): fases na mesma arena. Sem porta de saída: vencer leva ao final. */

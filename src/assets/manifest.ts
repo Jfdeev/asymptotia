@@ -34,6 +34,7 @@ export const TEXTURAS = {
   rei: 'rei',
   tocha: 'tocha',
   cristal: 'cristal',
+  projetil: 'projetil',
 } as const;
 
 export type ChaveTextura = (typeof TEXTURAS)[keyof typeof TEXTURAS];

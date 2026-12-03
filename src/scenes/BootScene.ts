@@ -40,6 +40,8 @@ const COR = {
   altar: 0x5e548e,
   altarTopo: 0x9f86c0,
   fusao: 0xe76f51,
+  projetil: 0xff4d6d,
+  projetilNucleo: 0xffd6a5,
 } as const;
 
 const T = TILE.tamanho;
@@ -181,6 +183,10 @@ const DESENHOS: Record<ChaveTextura, Desenho> = {
   [TEXTURAS.cristal]: (g) => {
     g.fillStyle(COR.cristal).fillTriangle(8, 0, 2, 8, 14, 8).fillTriangle(2, 8, 14, 8, 8, 16);
     g.fillStyle(COR.cristalBrilho).fillRect(6, 4, 2, 2);
+  },
+  [TEXTURAS.projetil]: (g) => {
+    g.fillStyle(COR.projetil).fillCircle(8, 8, 4);
+    g.fillStyle(COR.projetilNucleo).fillCircle(8, 8, 2);
   },
 };
 
