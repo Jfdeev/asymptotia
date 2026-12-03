@@ -24,7 +24,7 @@ e ao acertar, e a justificativa educacional.
   bastam e sugere começar pelo meio.
 - **Ao acertar:** o Grimório mostra que nenhuma estratégia garante menos que ⌊log₂ n⌋ + 1 contra o adversário.
   A Sala do Caos (baús fora de ordem) mostra que sem ordenação a busca binária não se aplica.
-- **Item:** Lanterna Binária (ilumina o baú do meio do intervalo).
+- **Item:** Lanterna Binária, ganha na 1.2: ilumina o baú do meio do intervalo na 1.3 e fica apagada na Sala do Caos.
 
 ## Masmorra 2 — Templo dos Pilares (ordenação por comparação)
 

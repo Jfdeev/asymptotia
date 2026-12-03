@@ -131,8 +131,9 @@ describe('pular para uma sala', () => {
     expect(destinos).toHaveLength(salas.length + TRONO.fases.length - 1);
   });
 
-  it('concede os itens das salas anteriores: Lanterna na 1.4, Espada na 2.3, Bússola no Trono', () => {
-    expect(itensAte(salas, 'm1_s3')).toEqual([]);
+  it('concede os itens das salas anteriores: Lanterna na 1.3, Espada na 2.3, Bússola no Trono', () => {
+    expect(itensAte(salas, 'm1_s2')).toEqual([]);
+    expect(itensAte(salas, 'm1_s3')).toEqual(['lanterna']);
     expect(itensAte(salas, 'm1_s4')).toEqual(['lanterna']);
     expect(itensAte(salas, 'm2_s3')).toEqual(['lanterna', 'espada']);
     expect(itensAte(salas, TRONO.id)).toEqual(['lanterna', 'espada', 'engrenagemMestra', 'bussola']);

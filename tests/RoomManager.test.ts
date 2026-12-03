@@ -106,13 +106,13 @@ describe('RoomManager', () => {
     ]);
   });
 
-  it('as salas da masmorra 1 estão encadeadas e só a 1.3 dá a Lanterna', () => {
+  it('as salas da masmorra 1 estão encadeadas e só a 1.2 dá a Lanterna', () => {
     const ids = ['vila', 'm1_s1', 'm1_s2', 'm1_s3', 'm1_s4', 'vila'];
     for (let i = 1; i < ids.length - 1; i++) {
       const def = obterSala(ids[i]);
       expect(def.destinos).toEqual({ V: ids[i - 1], D: ids[i + 1] });
     }
-    expect(todasAsSalas().filter((s) => s.concedeItem === 'lanterna').map((s) => s.id)).toEqual(['m1_s3']);
+    expect(todasAsSalas().filter((s) => s.concedeItem === 'lanterna').map((s) => s.id)).toEqual(['m1_s2']);
   });
 
   it('valores da tabela 7.2', () => {

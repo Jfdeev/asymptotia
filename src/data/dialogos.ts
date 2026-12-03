@@ -67,6 +67,7 @@ export const FALAS = {
     linhas: [
       'Trinta e dois baús e uma tocha para 6 aberturas.',
       'Se cada abertura descartar metade dos candidatos: 32 → 16 → 8 → 4 → 2 → 1.',
+      'A luz amarela da Lanterna marca o baú do meio dos candidatos. Abra-o e veja a luz pular para o meio do que sobrou.',
     ],
   },
   m1_s4_entrada: {
@@ -104,6 +105,7 @@ export const FALAS = {
     linhas: [
       'Você ganhou a Lanterna Binária!',
       'Em salas de busca, ela ilumina o baú do meio dos candidatos que ainda restam.',
+      'Na próxima sala, siga a luz: cada abertura corta os candidatos pela metade.',
     ],
   },
   porta_trancada_pilares: {
@@ -868,14 +870,15 @@ export const TECNICAS = {
   },
   merge_sort: {
     titulo: 'Merge Sort (dividir e fundir)',
-    quando: 'Quando comparar vizinhos gasta energia demais. No máximo n⌈log₂ n⌉ − 2^⌈log₂ n⌉ + 1 comparações: Θ(n log n).',
+    quando:
+      'Quando comparar vizinhos gasta energia demais. A ideia: juntar duas fileiras JÁ ordenadas é barato; então quebre tudo em pedaços de 1 pilar e vá juntando. Com 8 pilares, no máximo 17 comparações.',
     passos: [
-      'De frente para a fileira, use a Espada (J) para partir cada segmento ao meio, até todo segmento ter 1 pilar.',
-      'Um pilar sozinho já está ordenado.',
-      'No Altar da Fusão, escolha dois segmentos vizinhos de mesmo tamanho (E).',
-      'Compare só as FRENTES dos dois (C) e mande a mais leve para o resultado (← esquerda, → direita).',
-      'Quando um lado esvaziar, o resto do outro entra de graça.',
-      'Funda 1 + 1, depois 2 + 2, depois 4 + 4, até sobrar um só segmento. Depois confirme na Balança.',
+      'DIVIDIR: perto de um pilar, aperte J. O segmento dele parte ao meio (8 → 4 + 4). Repita em cada pedaço até sobrarem 8 pedaços de 1 pilar.',
+      'Um pilar sozinho já está em ordem. Agora é só juntar.',
+      'FUNDIR: no Altar da Fusão, escolha com ←/→ a fronteira entre dois pedaços vizinhos de mesmo tamanho e aperte E.',
+      'Os dois pedaços estão em ordem, então o mais leve de todos é uma das duas FRENTES. Compare as frentes (C) e mande a mais leve para o resultado (← esquerda, → direita).',
+      'Repita com as novas frentes. Quando um lado esvaziar, o resto do outro entra de graça.',
+      'Ordem: quatro fusões 1 + 1, duas 2 + 2 e uma 4 + 4. Com um só pedaço, confirme na Balança (C).',
     ],
   },
   passada_unica: {

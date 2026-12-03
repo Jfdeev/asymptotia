@@ -61,8 +61,8 @@ export const MASMORRA_1 = {
     { id: 'm1_s3', n: 32, tocha: 6, ordenado: true, seed: 103 },
     { id: 'm1_s4', n: 16, tocha: 16, ordenado: false, seed: 104 },
   ],
-  /** Sala ao fim da qual o herói ganha a Lanterna Binária (a 1.4 a mostra falhando). */
-  salaDaLanterna: 'm1_s3',
+  /** Sala ao fim da qual o herói ganha a Lanterna Binária: ela guia a 1.3 e falha na 1.4 (decisão 84). */
+  salaDaLanterna: 'm1_s2',
 } as const;
 
 /**
