@@ -20,6 +20,7 @@ import {
 import { ResourceMeter } from '../systems/ResourceMeter';
 import { obterSala, todasAsSalas } from '../systems/RoomManager';
 import { destinosDemo, progressoParaDemo } from '../systems/apresentacao';
+import { objetivoDaSala } from '../systems/objetivos';
 import { tecnicasDaSala } from '../systems/tecnicas';
 import { atrasoDoPasso, type Plano, planosDaSala, passosDoPlano } from '../systems/planos';
 import {
@@ -771,7 +772,8 @@ export class RoomScene extends Phaser.Scene {
         : undefined);
     const itens = ITENS_NA_HUD.filter((i) => possui(progressoAtual.valor, i)).map((i) => TEXTOS.itens[i]);
     const painel = this.oficina?.painel() ?? this.previsao?.painel() ?? this.trono?.painel();
-    this.registry.set(REGISTRO_HUD, { nomeSala: this.def.nome, recurso, itens, painel } satisfies DadosHud);
+    const objetivo = objetivoDaSala(this.def) ?? undefined;
+    this.registry.set(REGISTRO_HUD, { nomeSala: this.def.nome, recurso, itens, painel, objetivo } satisfies DadosHud);
   }
 }
 

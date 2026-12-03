@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
 import { TEXTURAS } from '../assets/manifest';
 import { CAMADAS, MASMORRA_3, OFICINA_VISUAL } from '../config';
-import { type Fala, FALAS, TEXTOS } from '../data/dialogos';
-import { avaliarMontagem, type Mecanismo, pseudocodigo, type TipoEngrenagem } from '../logic/lacos';
+import { type Fala, FALAS } from '../data/dialogos';
+import { avaliarMontagem, type Mecanismo, type TipoEngrenagem } from '../logic/lacos';
 import { Oficina, type Vaga } from '../logic/oficina';
 import { posicoesNaGrade } from '../rooms/masmorra3';
 import type { Celula, PuzzleLacos } from '../rooms/tipos';
-import { falaMontagemRecusada } from '../systems/relatorios';
+import { falaMontagemRecusada, painelDoMecanismo } from '../systems/relatorios';
 import type { DadosHud } from './chaves';
 import type { DadosAlavanca } from './PuzzleOverlayAlavanca';
 
@@ -103,8 +103,7 @@ export class ControladorOficina {
   }
 
   painel(): NonNullable<DadosHud['painel']> {
-    const linhas = pseudocodigo(this.oficina.mecanismo());
-    return { titulo: TEXTOS.lacos.painel, linhas: linhas.length > 0 ? linhas : [TEXTOS.lacos.painelVazio] };
+    return painelDoMecanismo(this.oficina.mecanismo(), this.puzzle.exigencia);
   }
 
   /** Alavanca de teste: avalia a montagem e entrega ao overlay o que animar e o que fazer depois. */

@@ -34,6 +34,8 @@ export interface DadosHud {
   /** Nomes dos itens do jogador mostrados na HUD. */
   readonly itens: readonly string[];
   /** Painel lateral (pseudocódigo do mecanismo na Masmorra 3). */
+  /** O que é preciso para passar da sala (sempre visível). */
+  readonly objetivo?: string;
   readonly painel?: {
     readonly titulo: string;
     readonly linhas: readonly string[];

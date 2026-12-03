@@ -11,7 +11,7 @@ e ao acertar, e a justificativa educacional.
   conteúdo em desafio. O conceito é a regra do jogo, não uma pergunta sobre ele.
 - **Erro como parte do aprendizado:** cada sala é calibrada para a estratégia ingênua *falhar* quando *n* cresce.
   Falhar não mata o herói: a sala escurece, o Sábio explica e o jogador tenta de novo com a ideia nova.
-- **Feedback imediato:** a HUD mostra o recurso a cada ação; a falha explica o erro com os números da partida; o
+- **Feedback imediato:** a HUD mostra o objetivo da sala e o recurso a cada ação; a falha explica o erro com os números da partida; o
   Grimório compara a estratégia usada com a ingênua e a ótima, com gráfico e explicação, logo ao vencer.
 
 ## Masmorra 1 — Cripta dos Baús (busca)
@@ -44,7 +44,7 @@ e ao acertar, e a justificativa educacional.
 - **Conceitos:** contagem de operações; laços em sequência somam, laços aninhados multiplicam; notação Θ e termo
   dominante; laços logarítmicos (contador que dobra).
 - **Mecânica:** cada engrenagem é um laço (linear, dobradora, constante). Empilhar na mesma coluna aninha; colunas
-  diferentes rodam em sequência. Um painel mostra o pseudocódigo equivalente em tempo real; a alavanca de teste conta
+  diferentes rodam em sequência. Um painel mostra em tempo real a classe montada contra a que a porta pede e o pseudocódigo equivalente; a alavanca de teste conta
   as voltas para n = 8, 64 e 1024 e mostra a classe.
 - **Ao falhar:** a alavanca mostra a classe montada contra a exigida e o Sábio descreve cada coluna ("a coluna A
   aninha linear ⊃ linear: Θ(n²)"), sem encerrar a sala. No Relógio Selado, cada erro de previsão dá uma dica mais

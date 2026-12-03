@@ -11,6 +11,7 @@ const COR_BARRA = { fundo: 0x2a2438, cheio: 0xf4a261, borda: 0xf4f1de } as const
 export class UIScene extends Phaser.Scene {
   private nomeSala!: Phaser.GameObjects.Text;
   private rotuloRecurso!: Phaser.GameObjects.Text;
+  private objetivo!: Phaser.GameObjects.Text;
   private barra!: Phaser.GameObjects.Graphics;
   private itens!: Phaser.GameObjects.Text;
   private fundoPainel!: Phaser.GameObjects.Graphics;
@@ -24,6 +25,10 @@ export class UIScene extends Phaser.Scene {
     const { margem, fonte } = HUD;
     this.nomeSala = criarTexto(this, margem, margem, '', fonte.media, CORES_UI.destaque);
     this.rotuloRecurso = criarTexto(this, margem, margem + fonte.media * 2, '', fonte.pequena);
+    this.objetivo = criarTexto(this, margem, 0, '', fonte.pequena, CORES_UI.destaque)
+      .setWordWrapWidth(HUD.objetivo.largura)
+      .setBackgroundColor(HUD.objetivo.fundo)
+      .setPadding(HUD.objetivo.padding);
     this.barra = this.add.graphics();
     this.itens = criarTexto(this, this.scale.width - margem, margem, '', fonte.pequena, CORES_UI.destaque).setOrigin(1, 0);
     const { largura, topo, padding } = HUD.painel;
@@ -57,6 +62,9 @@ export class UIScene extends Phaser.Scene {
     this.barra.clear();
     const { recurso } = dados;
     this.rotuloRecurso.setVisible(recurso !== undefined);
+    // O objetivo fica logo abaixo do recurso (ou do nome da sala, se ela não tem recurso).
+    const yObjetivo = recurso ? this.rotuloRecurso.y + this.rotuloRecurso.height + HUD.barra.altura + HUD.margem : this.rotuloRecurso.y;
+    this.objetivo.setText(dados.objetivo ?? '').setY(yObjetivo).setVisible(dados.objetivo !== undefined);
     if (!recurso) return;
 
     this.rotuloRecurso.setText(`${recurso.rotulo}: ${formatarRecurso(recurso.atual)}/${formatarRecurso(recurso.maximo)}`);

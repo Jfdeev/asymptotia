@@ -195,10 +195,12 @@ export const FALAS = {
   m3_s1_entrada: {
     falante: SABIO,
     linhas: [
-      'As Engrenagens do Relojoeiro. Cada engrenagem é um laço de código.',
-      'Azul é um laço linear: for i in 1..n, n voltas. Cinza repete 3 vezes. Verde dobra o contador: ⌈log₂ n⌉ voltas.',
-      'Pegue uma engrenagem com E e coloque num encaixe. Empilhar na mesma coluna é aninhar laços; colunas diferentes rodam uma depois da outra.',
-      'O painel à direita mostra o código que você montou. Puxe a alavanca para testar. Esta porta pede Θ(n).',
+      'As Engrenagens do Relojoeiro. Aqui as portas são fechaduras de COMPLEXIDADE.',
+      'O mecanismo é um programa: cada engrenagem é um laço, e cada volta é uma operação. A porta não quer um número de voltas: quer o RITMO em que as voltas crescem quando n aumenta.',
+      'Azul (Linear) é for i in 1..n: n voltas. Verde (Dobradora) dobra um contador até n: ⌈log₂ n⌉ voltas. Cinza (Constante) repete 3 vezes, não importa o n.',
+      'Empilhar na MESMA coluna põe um laço dentro do outro: as voltas se multiplicam. Colunas DIFERENTES rodam uma depois da outra: as voltas se somam.',
+      'Pegue engrenagens com E e encaixe. O painel à direita mostra o código, a classe da sua montagem e a que a porta pede. Quando baterem, puxe a alavanca.',
+      'Esta porta pede Θ(n): voltas que crescem junto com n. Com n = 8 são cerca de 8; com n = 1024, cerca de 1024.',
       'Esqueceu como fazer? Aperte H: o Grimório mostra o passo a passo da técnica desta sala.',
     ],
   },
@@ -593,6 +595,15 @@ export const TEXTOS = {
   },
   lacos: {
     painel: 'Código do mecanismo',
+    suaMontagem: (classe: string) => `Sua montagem: ${classe}`,
+    portaPede: (classe: string) => `A porta pede: ${classe}`,
+    estado: {
+      vazio: '→ coloque engrenagens nos encaixes',
+      ok: '→ bate! Puxe a alavanca',
+      classeErrada: '→ ainda não bate com a porta',
+      excessoEngrenagens: (maximo: number) => `→ engrenagens demais (máx. ${maximo})`,
+      colunasInsuficientes: (minimo: number) => `→ use ${minimo} colunas`,
+    },
     painelVazio: '(mecanismo vazio)',
     carregando: 'Nas mãos:',
     engrenagens: { linear: 'Linear', dobradora: 'Dobradora', constante: 'Constante' },
@@ -892,7 +903,8 @@ export const TECNICAS = {
   },
   lacos: {
     titulo: 'Contar laços (somar e multiplicar)',
-    quando: 'Para montar um mecanismo com a classe que a porta pede.',
+    quando:
+      'As portas da oficina pedem uma CLASSE de crescimento: como o número de voltas (operações) cresce quando n aumenta. Monte o programa que tem exatamente essa classe; o painel mostra a sua e a da porta.',
     passos: [
       'Cada engrenagem é um laço: azul (Linear) gira n vezes, verde (Dobradora) ⌈log₂ n⌉, cinza (Constante) 3.',
       'Na MESMA coluna, uma engrenagem fica dentro da outra: multiplique (n · n = n²; n · log n = n log n).',
@@ -971,3 +983,25 @@ export const TECNICAS = {
 } as const satisfies Record<string, Tecnica>;
 
 export type TecnicaId = keyof typeof TECNICAS;
+
+/** Objetivo de cada sala na HUD: o que é preciso para a porta abrir (os números vêm da sala). */
+export const TEXTOS_OBJETIVO = {
+  vila: 'Objetivo: fale com o Sábio (E) e entre nas portas a leste, de cima para baixo.',
+  busca: (n: number, tocha: number) =>
+    `Objetivo: ache a chave entre ${n} baús abrindo no máximo ${tocha}. As runas dizem para que lado ela está.`,
+  caos: (n: number) => `Objetivo: ache a chave entre ${n} baús. Eles estão fora de ordem: as runas não ajudam.`,
+  ordenar: (n: number) => `Objetivo: deixe os ${n} pilares do mais leve ao mais pesado e confirme na Balança (C).`,
+  ordenarComEspada: (n: number) =>
+    `Objetivo: ordene os ${n} pilares do mais leve ao mais pesado. Comparar vizinhos não cabe na energia: divida com a Espada (J) e funda no Altar da Fusão.`,
+  prova: (n: number) => `Objetivo: prove que os ${n} pilares já estão em ordem, comparando cada um com o vizinho, e confirme.`,
+  lacos: (classe: string, maxEngrenagens?: number, colunasMinimas?: number) =>
+    `Objetivo: a porta só abre se as voltas do mecanismo crescerem como ${classe} quando n aumenta. Monte e puxe a alavanca.` +
+    (maxEngrenagens ? ` Use no máximo ${maxEngrenagens} engrenagens.` : '') +
+    (colunasMinimas ? ` Use ${colunasMinimas} colunas.` : ''),
+  previsao: (n: number) => `Objetivo: leia o código no painel e preveja no mostrador quantas voltas ele dá para n = ${n}.`,
+  troco: (valor: number) => `Objetivo: dê ${valor} de troco no balcão com o MENOR número de moedas possível.`,
+  mochila: (capacidade: number, exigido: string, fracionaria: boolean) =>
+    `Objetivo: encha a mochila (aguenta ${capacidade}) com valor de pelo menos ${exigido}.` +
+    (fracionaria ? ' Dá para levar só parte de uma poção.' : ' Os itens não se partem.'),
+  tsp: () => 'Objetivo: toque todos os cristais e volte ao trono antes de a mana (a distância da rota) acabar.',
+} as const;

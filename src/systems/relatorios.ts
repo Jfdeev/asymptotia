@@ -21,13 +21,16 @@ import {
 } from '../logic/guloso';
 import { type Classe, formatar } from '../logic/complexidade';
 import {
+  avaliarMontagem,
   type AvaliacaoMontagem,
   classeDaColuna,
   classeDe,
   contarVoltas,
   direcaoDoErro,
+  type Exigencia,
   type Mecanismo,
   nomeDaColuna,
+  pseudocodigo,
 } from '../logic/lacos';
 import { foiLinear, piorCasoBinaria } from '../logic/busca';
 import {
@@ -240,6 +243,41 @@ export function explicarMecanismo(mecanismo: Mecanismo): string {
   const total = classeDe(mecanismo);
   if (frases.length > 1 && total) frases.push(TEXTOS_LACOS.soma(formatar(total)));
   return frases.join(' ');
+}
+
+/**
+ * Painel da oficina: a classe da montagem atual ao lado da que a porta pede, o que falta e o código.
+ * É o "porquê" ao vivo: cada engrenagem colocada muda a classe, e o jogador vê se já bate.
+ */
+export function painelDoMecanismo(mecanismo: Mecanismo, exigencia: Exigencia): { titulo: string; linhas: string[] } {
+  const t = TEXTOS.lacos;
+  const avaliacao = avaliarMontagem(mecanismo, exigencia);
+  const classe = classeDe(mecanismo);
+  const estado = (() => {
+    switch (avaliacao.tipo) {
+      case 'vazio':
+        return t.estado.vazio;
+      case 'ok':
+        return t.estado.ok;
+      case 'classeErrada':
+        return t.estado.classeErrada;
+      case 'excessoEngrenagens':
+        return t.estado.excessoEngrenagens(avaliacao.maximo);
+      case 'colunasInsuficientes':
+        return t.estado.colunasInsuficientes(avaliacao.minimo);
+    }
+  })();
+  const codigo = pseudocodigo(mecanismo);
+  return {
+    titulo: t.painel,
+    linhas: [
+      t.suaMontagem(classe ? formatar(classe) : '—'),
+      t.portaPede(formatar(exigencia.classe)),
+      estado,
+      '',
+      ...(codigo.length > 0 ? codigo : [t.painelVazio]),
+    ],
+  };
 }
 
 /** Fala do Sábio quando a alavanca é puxada e a porta não destrava (não encerra a sala). */
