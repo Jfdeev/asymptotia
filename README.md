@@ -82,4 +82,6 @@ Phaser 3 · TypeScript (strict) · Vite · Vitest. Sem backend e sem assets baix
 
 ## Equipe
 
-`[NOMES DA EQUIPE]`
+- João Felipe Soares
+- Vithor dos Santos
+- Paulo Ricardo

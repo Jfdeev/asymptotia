@@ -563,7 +563,7 @@ export const TEXTOS = {
     voltas: (v: string) => `Voltas para n = 64 (Relojoeiro): ${v}`,
     distancia: (v: string) => `Distância da rota final (Trono): ${v}`,
     semMarca: '—',
-    creditos: 'Equipe: [NOMES DA EQUIPE]',
+    creditos: 'Equipe: João Felipe Soares · Vithor dos Santos · Paulo Ricardo',
     voltar: '[Enter] voltar ao título',
   },
   mercado: {

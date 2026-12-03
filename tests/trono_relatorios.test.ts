@@ -79,3 +79,12 @@ describe('estatísticas do final', () => {
     });
   });
 });
+
+describe('créditos do final', () => {
+  it('lista a equipe', async () => {
+    const { TEXTOS } = await import('../src/data/dialogos');
+    for (const nome of ['João Felipe Soares', 'Vithor dos Santos', 'Paulo Ricardo']) {
+      expect(TEXTOS.fim.creditos).toContain(nome);
+    }
+  });
+});
