@@ -377,8 +377,11 @@ export const HUD = {
   margem: 16,
   /** Indicador "MODO APRESENTAÇÃO": discreto (seção 9). */
   alfaIndicador: 0.7,
-  /** Objetivo da sala, sob o recurso: fundo escuro para ler por cima do mapa. */
-  objetivo: { largura: 380, fundo: '#14111fd9', padding: 4 },
+  /**
+   * Objetivo da sala, sob o recurso: fundo escuro para ler por cima do mapa. Com o herói
+   * atrás dele (ou a `margemHeroi` px), fica quase transparente para não esconder o mapa.
+   */
+  objetivo: { largura: 380, fundo: '#14111fd9', padding: 4, margemHeroi: 40, alfaSobHeroi: 0.2 },
   /** Painel de pseudocódigo: canto superior direito, abaixo dos (até 3) itens. */
   painel: { largura: 230, topo: 84, padding: 10, alfa: 0.9, baseInferior: 40 },
   barra: { largura: 220, altura: 16 },

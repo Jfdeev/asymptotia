@@ -29,6 +29,7 @@ import {
   type DadosOverlay,
   type DadosSala,
   REGISTRO_APRESENTACAO,
+  REGISTRO_HEROI_TELA,
   REGISTRO_HUD,
   REGISTRO_INTROS,
 } from './chaves';
@@ -212,6 +213,11 @@ export class RoomScene extends Phaser.Scene {
 
   override update(_tempo: number, deltaMs: number): void {
     const t = this.teclas;
+    const cam = this.cameras.main;
+    this.registry.set(REGISTRO_HEROI_TELA, {
+      x: (this.heroi.x - cam.worldView.x) * cam.zoom,
+      y: (this.heroi.y - cam.worldView.y) * cam.zoom,
+    });
     const JustDown = Phaser.Input.Keyboard.JustDown;
     if (this.encerrada || this.transicionando) {
       this.heroi.setVelocity(0, 0);

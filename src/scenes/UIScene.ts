@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { HUD } from '../config';
 import { TEXTOS } from '../data/dialogos';
-import { CENAS, type DadosHud, REGISTRO_APRESENTACAO, REGISTRO_HUD } from './chaves';
+import { CENAS, type DadosHud, REGISTRO_APRESENTACAO, REGISTRO_HEROI_TELA, REGISTRO_HUD } from './chaves';
 import { formatarRecurso } from '../ui/escalas';
+import { alfaSobreOHeroi, type PontoNaTela } from '../ui/sobreposicao';
 import { CORES_UI, criarTexto } from '../ui/widgets';
 
 const COR_BARRA = { fundo: 0x2a2438, cheio: 0xf4a261, borda: 0xf4f1de } as const;
@@ -33,7 +34,8 @@ export class UIScene extends Phaser.Scene {
     this.itens = criarTexto(this, this.scale.width - margem, margem, '', fonte.pequena, CORES_UI.destaque).setOrigin(1, 0);
     const { largura, topo, padding } = HUD.painel;
     this.fundoPainel = this.add.graphics();
-    this.textoPainel = criarTexto(this, this.scale.width - margem - largura + padding, topo + padding, '', fonte.pequena);
+    this.textoPainel = criarTexto(this, this.scale.width - margem - largura + padding, topo + padding, '', fonte.pequena)
+      .setWordWrapWidth(largura - 2 * padding);
     criarTexto(this, margem, this.scale.height - margem, TEXTOS.hud.dicas, fonte.pequena, CORES_UI.apagado).setOrigin(0, 1);
     const indicador = criarTexto(this, this.scale.width / 2, margem, TEXTOS.apresentacao.indicador, fonte.pequena, CORES_UI.destaque)
       .setOrigin(0.5, 0)
@@ -53,6 +55,14 @@ export class UIScene extends Phaser.Scene {
 
     const atual = this.registry.get(REGISTRO_HUD) as DadosHud | undefined;
     if (atual) this.desenhar(atual);
+  }
+
+  /** O objetivo some quase por inteiro quando o herói passa por trás dele. */
+  override update(): void {
+    if (!this.objetivo.visible) return;
+    const heroi = this.registry.get(REGISTRO_HEROI_TELA) as PontoNaTela | undefined;
+    const { margemHeroi, alfaSobHeroi } = HUD.objetivo;
+    this.objetivo.setAlpha(alfaSobreOHeroi(this.objetivo.getBounds(), heroi, margemHeroi, alfaSobHeroi));
   }
 
   private desenhar(dados: DadosHud): void {

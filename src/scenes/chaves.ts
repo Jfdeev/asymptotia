@@ -25,6 +25,9 @@ export const CENAS = {
  */
 export const REGISTRO_HUD = 'hud';
 
+/** Posição do herói na tela ({ x, y } em px), atualizada a cada quadro pela sala. */
+export const REGISTRO_HEROI_TELA = 'heroiNaTela';
+
 /** Ids das salas cuja fala de entrada já foi mostrada nesta sessão (Set<string>). */
 export const REGISTRO_INTROS = 'introsVistas';
 

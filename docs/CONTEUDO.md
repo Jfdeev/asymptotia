@@ -74,4 +74,4 @@ e ao acertar, e a justificativa educacional.
   a rota perfeita por força bruta, de verdade, e o jogador vê a taxa medida e o tempo para mais cristais.
 - **Ao falhar:** o Rei absorve a mana, mostra quanto a rota gastou e qual seria o ótimo, e a fase recomeça.
 - **Ao acertar:** o Grimório compara a rota do jogador com o Held-Karp e o vizinho mais próximo (em %) e plota k², 2ᵏ
-  e k!. O Rei explica P vs NP. A tela final resume as quatro lições com as marcas do jogador.
+  e k!. O Rei explica P vs NP. A tela final resume as cinco lições (as quatro masmorras e o chefe) com as marcas do jogador.

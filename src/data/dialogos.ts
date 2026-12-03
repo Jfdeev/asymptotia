@@ -557,6 +557,7 @@ export const TEXTOS = {
     licao2: 'Ordenação por comparação: dividir e conquistar leva a Θ(n log n).',
     licao3: 'Análise de laços: em sequência somam, aninhados multiplicam.',
     licao4: 'Gulosos: ótimos quando a escolha gulosa é segura; senão, programação dinâmica.',
+    licao5: 'Caixeiro-viajante: as rotas crescem como k!; verificar é fácil, achar a melhor não tem método rápido conhecido (P vs NP). Heurísticas ajudam.',
     estatisticas: 'Suas marcas',
     aberturas: (v: string) => `Aberturas de baú (Cripta): ${v}`,
     comparacoes: (v: string) => `Comparações (Templo): ${v}`,

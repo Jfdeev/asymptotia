@@ -8,7 +8,7 @@ import { CENAS } from './chaves';
 
 const V = TRONO_VISUAL.fim;
 
-/** Final: o Rei é "reduzido", as quatro lições, as marcas do jogador e os créditos. */
+/** Final: o Rei é "reduzido", as cinco lições (quatro masmorras e o chefe), as marcas do jogador e os créditos. */
 export class EndScene extends Phaser.Scene {
   constructor() {
     super(CENAS.fim);
@@ -31,7 +31,7 @@ export class EndScene extends Phaser.Scene {
     linha(t.titulo, HUD.fonte.titulo, CORES_UI.destaque, V.linha * 2.4);
     linha(t.subtitulo, HUD.fonte.media, CORES_UI.texto, V.linha * 1.4);
     linha(t.licoes, HUD.fonte.grande, CORES_UI.destaque, V.linha * 1.4);
-    for (const l of [t.licao1, t.licao2, t.licao3, t.licao4]) linha(l, HUD.fonte.pequena);
+    for (const l of [t.licao1, t.licao2, t.licao3, t.licao4, t.licao5]) linha(l, HUD.fonte.pequena);
 
     y += V.linha * 0.6;
     linha(t.estatisticas, HUD.fonte.grande, CORES_UI.destaque, V.linha * 1.4);
