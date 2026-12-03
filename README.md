@@ -4,7 +4,7 @@ Serious game de **Análise e Projeto de Algoritmos**: um action-adventure top-do
 Cada sala tem um recurso limitado (tocha, energia, mana); a estratégia ingênua o esgota quando *n* cresce,
 e só a estratégia eficiente escala. O jogador aprende complexidade sentindo o recurso acabar.
 
-**Jogo publicado:** `[LINK DO GITHUB PAGES]`
+**Jogo publicado:** https://jfdeev.github.io/asymptotia/
 
 **Captura de tela:** `[SCREENSHOT]`
 
